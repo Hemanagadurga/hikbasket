@@ -1,0 +1,224 @@
+.admin-guides-page,
+.admin-guide-form-page {
+  min-height: 100vh;
+  background: #f7faf8;
+  padding: 40px 20px 70px;
+}
+
+.admin-guides-container,
+.admin-guide-form-container {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.admin-guide-form-container {
+  max-width: 900px;
+}
+
+.admin-guides-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 28px;
+}
+
+.admin-guides-header h1,
+.admin-guide-form-header h1 {
+  margin: 0 0 6px;
+  color: #111827;
+}
+
+.admin-guides-header p,
+.admin-guide-form-header p {
+  margin: 0;
+  color: #64748b;
+}
+
+.admin-guide-add-btn,
+.admin-guide-save-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 0;
+  border-radius: 12px;
+  background: #15803d;
+  color: white;
+  padding: 12px 18px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.admin-guides-table-wrapper {
+  overflow-x: auto;
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 18px;
+}
+
+.admin-guides-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.admin-guides-table th,
+.admin-guides-table td {
+  padding: 15px;
+  text-align: left;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.admin-guides-table th {
+  background: #f8fafc;
+  color: #475569;
+}
+
+.admin-guide-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.admin-guide-info img {
+  width: 72px;
+  height: 55px;
+  object-fit: cover;
+  border-radius: 10px;
+}
+
+.admin-guide-info div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.admin-guide-info small {
+  color: #94a3b8;
+}
+
+.admin-guide-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.admin-guide-edit-btn,
+.admin-guide-delete-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 11px;
+  border-radius: 9px;
+  cursor: pointer;
+}
+
+.admin-guide-edit-btn {
+  border: 1px solid #2563eb;
+  background: white;
+  color: #2563eb;
+}
+
+.admin-guide-delete-btn {
+  border: 1px solid #dc2626;
+  background: white;
+  color: #dc2626;
+}
+
+.admin-guides-message {
+  padding: 30px;
+  background: white;
+  border-radius: 16px;
+  text-align: center;
+}
+
+.admin-guides-message.error {
+  color: #dc2626;
+}
+
+.admin-guide-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  background: transparent;
+  color: #15803d;
+  cursor: pointer;
+  margin-bottom: 22px;
+}
+
+.admin-guide-form-header {
+  margin-bottom: 24px;
+}
+
+.admin-guide-form {
+  background: white;
+  padding: 28px;
+  border-radius: 18px;
+  border: 1px solid #e5e7eb;
+}
+
+.admin-guide-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.admin-guide-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.admin-guide-field.full {
+  grid-column: 1 / -1;
+}
+
+.admin-guide-field label {
+  font-weight: 600;
+  color: #334155;
+}
+
+.admin-guide-field input,
+.admin-guide-field textarea {
+  width: 100%;
+  padding: 12px 13px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  font: inherit;
+  outline: none;
+}
+
+.admin-guide-field input:focus,
+.admin-guide-field textarea:focus {
+  border-color: #15803d;
+  box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.1);
+}
+
+.admin-guide-checkbox {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.admin-guide-message {
+  margin: 18px 0;
+  color: #166534;
+  font-weight: 600;
+}
+
+@media (max-width: 700px) {
+  .admin-guides-header {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .admin-guide-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-guide-field.full,
+  .admin-guide-checkbox {
+    grid-column: auto;
+  }
+}

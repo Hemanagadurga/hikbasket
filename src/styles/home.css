@@ -1,0 +1,488 @@
+.homepage {
+  padding: 26px 0 70px;
+}
+
+.homepage-hero {
+  width: min(1280px, 92%);
+  min-height: 490px;
+  margin: 0 auto 42px;
+  padding: 42px;
+  border-radius: 24px;
+  display: grid;
+  grid-template-columns: 0.95fr 1.05fr;
+  gap: 42px;
+  align-items: center;
+  background: #d9f5df;
+}
+
+.homepage-hero-content {
+  padding-left: 2px;
+}
+
+.homepage-hero-content h1 {
+  max-width: 560px;
+  color: #07100b;
+  font-size: clamp(43px, 4.4vw, 66px);
+  line-height: 1.1;
+  letter-spacing: -0.045em;
+}
+
+.homepage-hero-content > p {
+  max-width: 470px;
+  margin: 23px 0;
+  color: #536058;
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+.homepage-search {
+  width: min(470px, 100%);
+  height: 51px;
+  margin-bottom: 20px;
+  padding-left: 17px;
+  border-radius: 28px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: white;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.homepage-search > svg {
+  flex-shrink: 0;
+  color: #6c756f;
+}
+
+.homepage-search input {
+  min-width: 0;
+  height: 100%;
+  flex: 1;
+  border: none;
+  outline: none;
+  color: var(--text);
+}
+
+.homepage-search input::placeholder {
+  color: #8b9690;
+}
+
+.homepage-search button {
+  width: 51px;
+  height: 43px;
+  margin-right: 4px;
+  border: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--primary);
+  color: white;
+}
+
+.homepage-explore-button {
+  min-height: 46px;
+  padding: 0 24px;
+  border-radius: 24px;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  background: var(--primary);
+  color: white;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.homepage-explore-button:hover {
+  background: var(--primary-dark);
+}
+
+.homepage-hero-image {
+  height: 425px;
+  border-radius: 22px;
+  overflow: hidden;
+}
+
+.homepage-hero-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.homepage-section {
+  width: min(1280px, 92%);
+  margin: 0 auto;
+  padding: 28px 0 38px;
+}
+
+.homepage-section-header {
+  margin-bottom: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.homepage-section-header h2 {
+  color: #0d120f;
+  font-size: 26px;
+}
+
+.homepage-section-header a {
+  color: var(--primary);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.homepage-category-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+}
+
+.homepage-category-card {
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  background: white;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.homepage-category-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 35px rgba(18, 45, 29, 0.11);
+}
+
+.category-card-image {
+  width: calc(100% - 34px);
+  height: 200px;
+  margin: 17px 17px 0;
+  border-radius: 17px;
+  object-fit: cover;
+}
+
+.category-card-content {
+  padding: 16px 20px 20px;
+}
+
+.category-card-title {
+  margin-bottom: 9px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.category-card-icon {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #d3f5dc;
+  color: var(--primary);
+}
+
+.category-card-title h3 {
+  font-size: 14px;
+}
+
+.category-card-content p {
+  color: var(--text-light);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.homepage-product-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+}
+
+.homepage-product-card {
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  background: white;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.homepage-product-image {
+  width: calc(100% - 32px);
+  height: 220px;
+  margin: 16px 16px 0;
+  border-radius: 17px;
+  object-fit: cover;
+  background: #f6f8f6;
+}
+
+.homepage-product-content {
+  padding: 16px 18px 20px;
+}
+
+.homepage-product-content > p {
+  margin-bottom: 6px;
+  color: var(--primary);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.homepage-product-name {
+  min-height: 42px;
+  display: block;
+  color: #151a17;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.homepage-product-rating {
+  margin: 10px 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #f2a000;
+  font-size: 13px;
+}
+
+.homepage-product-rating small {
+  color: #8c9690;
+}
+
+.homepage-product-price {
+  color: #101512;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.homepage-guide-section {
+  padding-top: 46px;
+}
+
+.homepage-guide-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+
+.homepage-guide-card {
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  background: white;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.homepage-guide-card img {
+  width: 100%;
+  height: 195px;
+  object-fit: cover;
+}
+
+.homepage-guide-card > div {
+  padding: 17px 18px 19px;
+}
+
+.homepage-guide-card h3 {
+  margin-bottom: 11px;
+  color: #121713;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.homepage-guide-card p {
+  color: #69746d;
+  font-size: 13px;
+}
+
+@media (max-width: 950px) {
+  .homepage-hero {
+    grid-template-columns: 1fr;
+  }
+
+  .homepage-category-grid,
+  .homepage-product-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 620px) {
+  .homepage-hero {
+    width: 94%;
+    padding: 28px 22px;
+  }
+
+  .homepage-hero-content h1 {
+    font-size: 40px;
+  }
+
+  .homepage-hero-image {
+    height: 290px;
+  }
+
+  .homepage-category-grid,
+  .homepage-product-grid,
+  .homepage-guide-grid {
+    grid-template-columns: 1fr;
+  }
+}
+/* =========================================
+   HOMEPAGE DEALS
+========================================= */
+
+.homepage-deals-section {
+  position: relative;
+}
+
+.homepage-deals-label {
+  margin: 0 0 4px;
+  color: #dc2626;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+}
+
+.homepage-deals-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.homepage-deal-card {
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 18px;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.homepage-deal-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 35px rgba(15, 23, 42, 0.1);
+}
+
+.homepage-deal-image-area {
+  position: relative;
+  height: 220px;
+  padding: 20px;
+  background: #f8fafc;
+}
+
+.homepage-deal-image-area img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.homepage-deal-badge {
+  position: absolute;
+  z-index: 2;
+  top: 14px;
+  left: 14px;
+
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+
+  padding: 7px 10px;
+
+  background: #dc2626;
+  color: #ffffff;
+
+  border-radius: 999px;
+
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.homepage-deal-content {
+  padding: 18px;
+}
+
+.homepage-deal-title {
+  margin: 0 0 7px;
+
+  color: #dc2626;
+
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.homepage-deal-product-name {
+  display: block;
+
+  margin-bottom: 12px;
+
+  color: #111827;
+
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.4;
+
+  text-decoration: none;
+}
+
+.homepage-deal-product-name:hover {
+  color: #15803d;
+}
+
+.homepage-deal-prices {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  margin-bottom: 10px;
+}
+
+.homepage-deal-prices strong {
+  color: #15803d;
+  font-size: 21px;
+}
+
+.homepage-deal-prices span {
+  color: #94a3b8;
+  font-size: 14px;
+  text-decoration: line-through;
+}
+
+.homepage-deal-expiry {
+  margin: 0 0 14px;
+
+  color: #64748b;
+
+  font-size: 12px;
+}
+
+.homepage-deal-view-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+
+  color: #15803d;
+
+  font-size: 14px;
+  font-weight: 700;
+
+  text-decoration: none;
+}
+
+@media (max-width: 1100px) {
+  .homepage-deals-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 650px) {
+  .homepage-deals-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .homepage-deal-image-area {
+    height: 250px;
+  }
+}

@@ -1,0 +1,225 @@
+/* ========================================
+   HIKBASKET - SEARCH RESULTS PAGE
+======================================== */
+
+.search-results-heading {
+  max-width: 1200px;
+  margin: 35px auto 20px;
+  padding: 28px 32px;
+  background: #e8f7ed;
+  border-radius: 20px;
+}
+
+.search-results-heading .section-label {
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+  color: #16833e;
+}
+
+.search-results-heading h1 {
+  margin: 0 0 8px;
+  font-size: 34px;
+  line-height: 1.2;
+  color: #111827;
+}
+
+.search-results-heading > p:last-child {
+  margin: 0;
+  color: #64748b;
+  font-size: 15px;
+}
+
+
+/* ========================================
+   MAIN SEARCH LAYOUT
+======================================== */
+
+.product-list-layout {
+  max-width: 1200px;
+  margin: 0 auto 60px;
+  padding: 0 20px;
+
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+
+
+/* ========================================
+   RESULTS AREA
+======================================== */
+
+.product-results {
+  min-width: 0;
+}
+
+
+/* ========================================
+   RESULTS TOOLBAR
+======================================== */
+
+.product-results-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+
+  margin-bottom: 22px;
+  padding: 4px 0;
+}
+
+.product-results-toolbar p {
+  margin: 0;
+  color: #64748b;
+  font-size: 15px;
+}
+
+.product-results-toolbar strong {
+  color: #111827;
+}
+
+.product-results-toolbar select {
+  min-width: 190px;
+  padding: 11px 38px 11px 14px;
+
+  border: 1px solid #dbe3dd;
+  border-radius: 12px;
+
+  background: white;
+  color: #374151;
+
+  font-size: 14px;
+  cursor: pointer;
+  outline: none;
+}
+
+.product-results-toolbar select:focus {
+  border-color: #15803d;
+  box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.1);
+}
+
+
+/* ========================================
+   PRODUCT GRID
+======================================== */
+
+.product-grid-three {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+  align-items: stretch;
+}
+
+/* Prevent product cards from stretching
+   across the whole page */
+.product-grid-three .catalog-product-card {
+  width: 100%;
+  min-width: 0;
+}
+
+
+/* ========================================
+   EMPTY RESULTS
+======================================== */
+
+.empty-results {
+  min-height: 300px;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+
+  padding: 40px;
+
+  background: white;
+  border: 1px solid #e2e8e4;
+  border-radius: 18px;
+
+  text-align: center;
+}
+
+.empty-results h2 {
+  margin: 0 0 8px;
+  color: #111827;
+  font-size: 22px;
+}
+
+.empty-results p {
+  margin: 0;
+  color: #64748b;
+}
+
+
+/* ========================================
+   TABLET
+======================================== */
+
+@media (max-width: 1000px) {
+  .product-list-layout {
+    grid-template-columns: 210px minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  .product-grid-three {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+
+/* ========================================
+   MOBILE
+======================================== */
+
+@media (max-width: 760px) {
+  .search-results-heading {
+    margin: 20px 16px;
+    padding: 22px;
+  }
+
+  .search-results-heading h1 {
+    font-size: 27px;
+  }
+
+  .product-list-layout {
+    display: block;
+    padding: 0 16px;
+  }
+
+  .product-list-layout > *:first-child {
+    margin-bottom: 24px;
+  }
+
+  .product-results-toolbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .product-results-toolbar select {
+    width: 100%;
+  }
+
+  .product-grid-three {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+}
+
+
+/* ========================================
+   SMALL MOBILE
+======================================== */
+
+@media (max-width: 520px) {
+  .product-grid-three {
+    grid-template-columns: 1fr;
+  }
+
+  .search-results-heading h1 {
+    font-size: 23px;
+  }
+}
