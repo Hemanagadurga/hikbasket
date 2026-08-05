@@ -3,6 +3,10 @@ const jwt = require("jsonwebtoken");
 const Admin = require("../models/Admin");
 const User = require("../models/User");
 
+// ========================================
+// PROTECT ADMIN ROUTES
+// ========================================
+
 const protectAdmin = async (
   req,
   res,
@@ -65,6 +69,10 @@ const protectAdmin = async (
     });
   }
 };
+
+// ========================================
+// PROTECT CUSTOMER ROUTES
+// ========================================
 
 const protectUser = async (
   req,

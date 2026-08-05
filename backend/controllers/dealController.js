@@ -1,3 +1,5 @@
+const mongoose = require("mongoose");
+
 const Deal = require("../models/Deal");
 const Product = require("../models/Product");
 
@@ -10,8 +12,11 @@ const calculateSalePrice = (
   discountType,
   discountValue
 ) => {
-  const price = Number(productPrice);
-  const discount = Number(discountValue);
+  const price =
+    Number(productPrice);
+
+  const discount =
+    Number(discountValue);
 
   if (
     Number.isNaN(price) ||
@@ -34,8 +39,10 @@ const calculateSalePrice = (
     );
   }
 
-  // Percentage discount
-  if (discountType === "percentage") {
+  if (
+    discountType ===
+    "percentage"
+  ) {
     if (discount > 100) {
       throw new Error(
         "Percentage discount cannot be greater than 100%."
@@ -48,13 +55,16 @@ const calculateSalePrice = (
     return Math.max(
       0,
       Math.round(
-        (price - discountAmount) * 100
+        (price -
+          discountAmount) *
+          100
       ) / 100
     );
   }
 
-  // Fixed amount discount
-  if (discountType === "fixed") {
+  if (
+    discountType === "fixed"
+  ) {
     if (discount > price) {
       throw new Error(
         "Fixed discount cannot be greater than the product price."
@@ -64,7 +74,8 @@ const calculateSalePrice = (
     return Math.max(
       0,
       Math.round(
-        (price - discount) * 100
+        (price - discount) *
+          100
       ) / 100
     );
   }
@@ -75,20 +86,57 @@ const calculateSalePrice = (
 };
 
 // ========================================
-// GET ALL DEALS
-// ADMIN
+// CHECK OVERLAPPING DEAL
 // ========================================
 
-const getDeals = async (req, res) => {
+const findOverlappingDeal =
+  async ({
+    productId,
+    startDate,
+    endDate,
+    excludeDealId = null,
+  }) => {
+    const query = {
+      productId,
+
+      active: true,
+
+      startDate: {
+        $lte: endDate,
+      },
+
+      endDate: {
+        $gte: startDate,
+      },
+    };
+
+    if (excludeDealId) {
+      query._id = {
+        $ne: excludeDealId,
+      };
+    }
+
+    return Deal.findOne(query);
+  };
+
+// ========================================
+// GET ALL DEALS
+// ========================================
+
+const getDeals = async (
+  req,
+  res
+) => {
   try {
-    const deals = await Deal.find()
-      .populate(
-        "productId",
-        "name slug image price oldPrice brand category"
-      )
-      .sort({
-        createdAt: -1,
-      });
+    const deals =
+      await Deal.find()
+        .populate(
+          "productId",
+          "name slug image price oldPrice brand category categorySlug"
+        )
+        .sort({
+          createdAt: -1,
+        });
 
     return res.status(200).json({
       success: true,
@@ -98,7 +146,7 @@ const getDeals = async (req, res) => {
   } catch (error) {
     console.error(
       "Get deals error:",
-      error
+      error.message
     );
 
     return res.status(500).json({
@@ -118,13 +166,24 @@ const getDealById = async (
   res
 ) => {
   try {
+    const { id } = req.params;
+
+    if (
+      !mongoose.isValidObjectId(id)
+    ) {
+      return res.status(400).json({
+        success: false,
+        message:
+          "Invalid deal ID.",
+      });
+    }
+
     const deal =
-      await Deal.findById(
-        req.params.id
-      ).populate(
-        "productId",
-        "name slug image price oldPrice brand category"
-      );
+      await Deal.findById(id)
+        .populate(
+          "productId",
+          "name slug image price oldPrice brand category categorySlug"
+        );
 
     if (!deal) {
       return res.status(404).json({
@@ -141,13 +200,13 @@ const getDealById = async (
   } catch (error) {
     console.error(
       "Get deal error:",
-      error
+      error.message
     );
 
-    return res.status(400).json({
+    return res.status(500).json({
       success: false,
       message:
-        "Invalid deal ID.",
+        "Unable to load deal.",
     });
   }
 };
@@ -161,26 +220,28 @@ const getActiveDeals = async (
   res
 ) => {
   try {
-    const now = new Date();
+    const now =
+      new Date();
 
-    const deals = await Deal.find({
-      active: true,
+    const deals =
+      await Deal.find({
+        active: true,
 
-      startDate: {
-        $lte: now,
-      },
+        startDate: {
+          $lte: now,
+        },
 
-      endDate: {
-        $gte: now,
-      },
-    })
-      .populate(
-        "productId",
-        "name slug image price oldPrice rating reviews brand category categorySlug"
-      )
-      .sort({
-        endDate: 1,
-      });
+        endDate: {
+          $gte: now,
+        },
+      })
+        .populate(
+          "productId",
+          "name slug image price oldPrice rating reviews brand category categorySlug"
+        )
+        .sort({
+          endDate: 1,
+        });
 
     return res.status(200).json({
       success: true,
@@ -190,7 +251,7 @@ const getActiveDeals = async (
   } catch (error) {
     console.error(
       "Get active deals error:",
-      error
+      error.message
     );
 
     return res.status(500).json({
@@ -220,17 +281,40 @@ const createDeal = async (
       active,
     } = req.body;
 
+    // TITLE
+
+    const cleanTitle =
+      typeof title === "string"
+        ? title.trim()
+        : "";
+
+    if (!cleanTitle) {
+      return res.status(400).json({
+        success: false,
+        message:
+          "Deal title is required.",
+      });
+    }
+
+    // PRODUCT ID
+
+    if (!productId) {
+      return res.status(400).json({
+        success: false,
+        message:
+          "Product is required.",
+      });
+    }
+
     if (
-      !title ||
-      !productId ||
-      discountValue === undefined ||
-      !startDate ||
-      !endDate
+      !mongoose.isValidObjectId(
+        productId
+      )
     ) {
       return res.status(400).json({
         success: false,
         message:
-          "Title, product, discount, start date and end date are required.",
+          "Invalid product ID.",
       });
     }
 
@@ -247,6 +331,8 @@ const createDeal = async (
       });
     }
 
+    // DISCOUNT TYPE
+
     const type =
       discountType ||
       "percentage";
@@ -259,6 +345,20 @@ const createDeal = async (
         success: false,
         message:
           "Discount type must be percentage or fixed.",
+      });
+    }
+
+    // DISCOUNT VALUE
+
+    if (
+      discountValue === undefined ||
+      discountValue === null ||
+      discountValue === ""
+    ) {
+      return res.status(400).json({
+        success: false,
+        message:
+          "Discount value is required.",
       });
     }
 
@@ -275,6 +375,16 @@ const createDeal = async (
       });
     }
 
+    if (discount < 0) {
+      return res.status(400).json({
+        success: false,
+        message:
+          "Discount cannot be negative.",
+      });
+    }
+
+    // CALCULATE SALE PRICE
+
     let salePrice;
 
     try {
@@ -289,6 +399,19 @@ const createDeal = async (
         success: false,
         message:
           error.message,
+      });
+    }
+
+    // DATES
+
+    if (
+      !startDate ||
+      !endDate
+    ) {
+      return res.status(400).json({
+        success: false,
+        message:
+          "Start date and end date are required.",
       });
     }
 
@@ -321,10 +444,31 @@ const createDeal = async (
       });
     }
 
+    // PREVENT OVERLAPPING ACTIVE DEALS
+
+    if (active !== false) {
+      const overlappingDeal =
+        await findOverlappingDeal({
+          productId,
+          startDate: start,
+          endDate: end,
+        });
+
+      if (overlappingDeal) {
+        return res.status(409).json({
+          success: false,
+          message:
+            "This product already has an active deal during the selected dates.",
+        });
+      }
+    }
+
+    // CREATE
+
     const deal =
       await Deal.create({
         title:
-          title.trim(),
+          cleanTitle,
 
         productId,
 
@@ -334,8 +478,6 @@ const createDeal = async (
         discountValue:
           discount,
 
-        // IMPORTANT
-        // backend calculates this
         salePrice,
 
         startDate:
@@ -356,25 +498,38 @@ const createDeal = async (
 
     return res.status(201).json({
       success: true,
-
       message:
         "Deal created successfully.",
-
       deal:
         populatedDeal,
     });
   } catch (error) {
     console.error(
       "Create deal error:",
-      error
+      error.message
     );
+
+    if (
+      error.name ===
+      "ValidationError"
+    ) {
+      const firstError =
+        Object.values(
+          error.errors
+        )[0];
+
+      return res.status(400).json({
+        success: false,
+        message:
+          firstError?.message ||
+          "Invalid deal data.",
+      });
+    }
 
     return res.status(500).json({
       success: false,
       message:
         "Unable to create deal.",
-      error:
-        error.message,
     });
   }
 };
@@ -388,10 +543,21 @@ const updateDeal = async (
   res
 ) => {
   try {
+    const { id } =
+      req.params;
+
+    if (
+      !mongoose.isValidObjectId(id)
+    ) {
+      return res.status(400).json({
+        success: false,
+        message:
+          "Invalid deal ID.",
+      });
+    }
+
     const deal =
-      await Deal.findById(
-        req.params.id
-      );
+      await Deal.findById(id);
 
     if (!deal) {
       return res.status(404).json({
@@ -411,11 +577,43 @@ const updateDeal = async (
       active,
     } = req.body;
 
-    // ====================================
-    // PRODUCT
-    // ====================================
+    // TITLE
 
-    if (productId) {
+    if (
+      title !== undefined
+    ) {
+      const cleanTitle =
+        String(title).trim();
+
+      if (!cleanTitle) {
+        return res.status(400).json({
+          success: false,
+          message:
+            "Deal title cannot be empty.",
+        });
+      }
+
+      deal.title =
+        cleanTitle;
+    }
+
+    // PRODUCT
+
+    if (
+      productId !== undefined
+    ) {
+      if (
+        !mongoose.isValidObjectId(
+          productId
+        )
+      ) {
+        return res.status(400).json({
+          success: false,
+          message:
+            "Invalid product ID.",
+        });
+      }
+
       const product =
         await Product.findById(
           productId
@@ -433,16 +631,7 @@ const updateDeal = async (
         productId;
     }
 
-    // ====================================
-    // NORMAL FIELDS
-    // ====================================
-
-    if (
-      title !== undefined
-    ) {
-      deal.title =
-        title.trim();
-    }
+    // DISCOUNT TYPE
 
     if (
       discountType !==
@@ -465,6 +654,8 @@ const updateDeal = async (
         discountType;
     }
 
+    // DISCOUNT VALUE
+
     if (
       discountValue !==
       undefined
@@ -486,39 +677,68 @@ const updateDeal = async (
         });
       }
 
+      if (discount < 0) {
+        return res.status(400).json({
+          success: false,
+          message:
+            "Discount cannot be negative.",
+        });
+      }
+
       deal.discountValue =
         discount;
     }
+
+    // DATES
 
     if (
       startDate !==
       undefined
     ) {
+      const start =
+        new Date(
+          startDate
+        );
+
+      if (
+        Number.isNaN(
+          start.getTime()
+        )
+      ) {
+        return res.status(400).json({
+          success: false,
+          message:
+            "Invalid start date.",
+        });
+      }
+
       deal.startDate =
-        new Date(startDate);
+        start;
     }
 
     if (
       endDate !==
       undefined
     ) {
-      deal.endDate =
-        new Date(endDate);
-    }
+      const end =
+        new Date(
+          endDate
+        );
 
-    if (
-      Number.isNaN(
-        deal.startDate.getTime()
-      ) ||
-      Number.isNaN(
-        deal.endDate.getTime()
-      )
-    ) {
-      return res.status(400).json({
-        success: false,
-        message:
-          "Please provide valid start and end dates.",
-      });
+      if (
+        Number.isNaN(
+          end.getTime()
+        )
+      ) {
+        return res.status(400).json({
+          success: false,
+          message:
+            "Invalid end date.",
+        });
+      }
+
+      deal.endDate =
+        end;
     }
 
     if (
@@ -536,12 +756,10 @@ const updateDeal = async (
       active !== undefined
     ) {
       deal.active =
-        active;
+        Boolean(active);
     }
 
-    // ====================================
-    // RECALCULATE SALE PRICE
-    // ====================================
+    // GET PRODUCT
 
     const product =
       await Product.findById(
@@ -555,6 +773,8 @@ const updateDeal = async (
           "Product not found.",
       });
     }
+
+    // RECALCULATE SALE PRICE
 
     try {
       deal.salePrice =
@@ -571,6 +791,33 @@ const updateDeal = async (
       });
     }
 
+    // CHECK OVERLAP
+
+    if (deal.active) {
+      const overlappingDeal =
+        await findOverlappingDeal({
+          productId:
+            deal.productId,
+
+          startDate:
+            deal.startDate,
+
+          endDate:
+            deal.endDate,
+
+          excludeDealId:
+            deal._id,
+        });
+
+      if (overlappingDeal) {
+        return res.status(409).json({
+          success: false,
+          message:
+            "This product already has another active deal during the selected dates.",
+        });
+      }
+    }
+
     await deal.save();
 
     const populatedDeal =
@@ -581,25 +828,38 @@ const updateDeal = async (
 
     return res.status(200).json({
       success: true,
-
       message:
         "Deal updated successfully.",
-
       deal:
         populatedDeal,
     });
   } catch (error) {
     console.error(
       "Update deal error:",
-      error
+      error.message
     );
+
+    if (
+      error.name ===
+      "ValidationError"
+    ) {
+      const firstError =
+        Object.values(
+          error.errors
+        )[0];
+
+      return res.status(400).json({
+        success: false,
+        message:
+          firstError?.message ||
+          "Invalid deal data.",
+      });
+    }
 
     return res.status(500).json({
       success: false,
       message:
         "Unable to update deal.",
-      error:
-        error.message,
     });
   }
 };
@@ -613,10 +873,21 @@ const deleteDeal = async (
   res
 ) => {
   try {
+    const { id } =
+      req.params;
+
+    if (
+      !mongoose.isValidObjectId(id)
+    ) {
+      return res.status(400).json({
+        success: false,
+        message:
+          "Invalid deal ID.",
+      });
+    }
+
     const deal =
-      await Deal.findById(
-        req.params.id
-      );
+      await Deal.findById(id);
 
     if (!deal) {
       return res.status(404).json({
@@ -636,7 +907,7 @@ const deleteDeal = async (
   } catch (error) {
     console.error(
       "Delete deal error:",
-      error
+      error.message
     );
 
     return res.status(500).json({

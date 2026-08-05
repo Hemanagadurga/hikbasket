@@ -1,5 +1,17 @@
+const mongoose = require("mongoose");
+
 const Brand = require("../models/Brand");
 
+const createSlug = (value = "") => {
+  return String(value)
+    .trim()
+    .toLowerCase()
+    .replace(/&/g, "and")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+};
+
+// GET /api/brands
 const getBrands = async (req, res) => {
   try {
     const brands = await Brand.find().sort({
@@ -12,23 +24,40 @@ const getBrands = async (req, res) => {
       brands,
     });
   } catch (error) {
-    console.error("Get brands error:", error);
+    console.error(
+      "Get brands error:",
+      error.message
+    );
 
     return res.status(500).json({
       success: false,
-      message: "Unable to load brands.",
+      message:
+        "Unable to load brands.",
     });
   }
 };
 
+// GET /api/brands/:id
 const getBrandById = async (req, res) => {
   try {
-    const brand = await Brand.findById(req.params.id);
+    const { id } = req.params;
+
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(400).json({
+        success: false,
+        message:
+          "Invalid brand ID.",
+      });
+    }
+
+    const brand =
+      await Brand.findById(id);
 
     if (!brand) {
       return res.status(404).json({
         success: false,
-        message: "Brand not found.",
+        message:
+          "Brand not found.",
       });
     }
 
@@ -37,13 +66,20 @@ const getBrandById = async (req, res) => {
       brand,
     });
   } catch (error) {
-    return res.status(400).json({
+    console.error(
+      "Get brand error:",
+      error.message
+    );
+
+    return res.status(500).json({
       success: false,
-      message: "Invalid brand ID.",
+      message:
+        "Unable to load brand.",
     });
   }
 };
 
+// POST /api/brands
 const createBrand = async (req, res) => {
   try {
     const {
@@ -55,66 +91,155 @@ const createBrand = async (req, res) => {
       active,
     } = req.body;
 
-    if (!name || !slug) {
+    const cleanName =
+      typeof name === "string"
+        ? name.trim()
+        : "";
+
+    if (!cleanName) {
       return res.status(400).json({
         success: false,
-        message: "Brand name and slug are required.",
+        message:
+          "Brand name is required.",
       });
     }
 
-    const normalizedSlug = slug
-      .trim()
-      .toLowerCase()
-      .replace(/\s+/g, "-");
+    const normalizedSlug =
+      createSlug(
+        slug || cleanName
+      );
 
-    const existingBrand = await Brand.findOne({
-      $or: [
-        { name: name.trim() },
-        { slug: normalizedSlug },
-      ],
-    });
+    if (!normalizedSlug) {
+      return res.status(400).json({
+        success: false,
+        message:
+          "Brand slug is required.",
+      });
+    }
+
+    const escapedName =
+      cleanName.replace(
+        /[.*+?^${}()|[\]\\]/g,
+        "\\$&"
+      );
+
+    const existingBrand =
+      await Brand.findOne({
+        $or: [
+          {
+            name: {
+              $regex:
+                `^${escapedName}$`,
+              $options: "i",
+            },
+          },
+          {
+            slug:
+              normalizedSlug,
+          },
+        ],
+      });
 
     if (existingBrand) {
-      return res.status(400).json({
+      return res.status(409).json({
         success: false,
         message:
           "A brand with this name or slug already exists.",
       });
     }
 
-    const brand = await Brand.create({
-      name: name.trim(),
-      slug: normalizedSlug,
-      description: description?.trim() || "",
-      logo: logo?.trim() || "",
-      featured: featured === true,
-      active: active !== false,
-    });
+    const brand =
+      await Brand.create({
+        name:
+          cleanName,
+
+        slug:
+          normalizedSlug,
+
+        description:
+          typeof description ===
+          "string"
+            ? description.trim()
+            : "",
+
+        logo:
+          typeof logo === "string"
+            ? logo.trim()
+            : "",
+
+        featured:
+          featured === true,
+
+        active:
+          active !== false,
+      });
 
     return res.status(201).json({
       success: true,
-      message: "Brand created successfully.",
+      message:
+        "Brand created successfully.",
       brand,
     });
   } catch (error) {
-    console.error("Create brand error:", error);
+    console.error(
+      "Create brand error:",
+      error.message
+    );
+
+    if (error.code === 11000) {
+      return res.status(409).json({
+        success: false,
+        message:
+          "A brand with this name or slug already exists.",
+      });
+    }
+
+    if (
+      error.name ===
+      "ValidationError"
+    ) {
+      const firstError =
+        Object.values(
+          error.errors
+        )[0];
+
+      return res.status(400).json({
+        success: false,
+        message:
+          firstError?.message ||
+          "Invalid brand data.",
+      });
+    }
 
     return res.status(500).json({
       success: false,
-      message: "Unable to create brand.",
-      error: error.message,
+      message:
+        "Unable to create brand.",
     });
   }
 };
 
+// PUT /api/brands/:id
 const updateBrand = async (req, res) => {
   try {
-    const brand = await Brand.findById(req.params.id);
+    const { id } = req.params;
+
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(400).json({
+        success: false,
+        message:
+          "Invalid brand ID.",
+      });
+    }
+
+    const brand =
+      await Brand.findById(id);
 
     if (!brand) {
       return res.status(404).json({
         success: false,
-        message: "Brand not found.",
+        message:
+          "Brand not found.",
       });
     }
 
@@ -128,66 +253,155 @@ const updateBrand = async (req, res) => {
     } = req.body;
 
     if (name !== undefined) {
-      brand.name = name.trim();
+      const cleanName =
+        String(name).trim();
+
+      if (!cleanName) {
+        return res.status(400).json({
+          success: false,
+          message:
+            "Brand name cannot be empty.",
+        });
+      }
+
+      brand.name =
+        cleanName;
     }
 
     if (slug !== undefined) {
-      brand.slug = slug
-        .trim()
-        .toLowerCase()
-        .replace(/\s+/g, "-");
+      const normalizedSlug =
+        createSlug(slug);
+
+      if (!normalizedSlug) {
+        return res.status(400).json({
+          success: false,
+          message:
+            "Brand slug cannot be empty.",
+        });
+      }
+
+      brand.slug =
+        normalizedSlug;
     }
 
-    if (description !== undefined) {
-      brand.description = description.trim();
-    }
+    const duplicate =
+      await Brand.findOne({
+        _id: {
+          $ne: id,
+        },
 
-    if (logo !== undefined) {
-      brand.logo = logo.trim();
-    }
+        $or: [
+          {
+            name:
+              brand.name,
+          },
+          {
+            slug:
+              brand.slug,
+          },
+        ],
+      });
 
-    if (featured !== undefined) {
-      brand.featured = featured;
-    }
-
-    if (active !== undefined) {
-      brand.active = active;
-    }
-
-    await brand.save();
-
-    return res.status(200).json({
-      success: true,
-      message: "Brand updated successfully.",
-      brand,
-    });
-  } catch (error) {
-    console.error("Update brand error:", error);
-
-    if (error.code === 11000) {
-      return res.status(400).json({
+    if (duplicate) {
+      return res.status(409).json({
         success: false,
         message:
           "A brand with this name or slug already exists.",
       });
     }
 
+    if (description !== undefined) {
+      brand.description =
+        String(
+          description
+        ).trim();
+    }
+
+    if (logo !== undefined) {
+      brand.logo =
+        String(
+          logo
+        ).trim();
+    }
+
+    if (featured !== undefined) {
+      brand.featured =
+        Boolean(featured);
+    }
+
+    if (active !== undefined) {
+      brand.active =
+        Boolean(active);
+    }
+
+    await brand.save();
+
+    return res.status(200).json({
+      success: true,
+      message:
+        "Brand updated successfully.",
+      brand,
+    });
+  } catch (error) {
+    console.error(
+      "Update brand error:",
+      error.message
+    );
+
+    if (error.code === 11000) {
+      return res.status(409).json({
+        success: false,
+        message:
+          "A brand with this name or slug already exists.",
+      });
+    }
+
+    if (
+      error.name ===
+      "ValidationError"
+    ) {
+      const firstError =
+        Object.values(
+          error.errors
+        )[0];
+
+      return res.status(400).json({
+        success: false,
+        message:
+          firstError?.message ||
+          "Invalid brand data.",
+      });
+    }
+
     return res.status(500).json({
       success: false,
-      message: "Unable to update brand.",
-      error: error.message,
+      message:
+        "Unable to update brand.",
     });
   }
 };
 
+// DELETE /api/brands/:id
 const deleteBrand = async (req, res) => {
   try {
-    const brand = await Brand.findById(req.params.id);
+    const { id } = req.params;
+
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(400).json({
+        success: false,
+        message:
+          "Invalid brand ID.",
+      });
+    }
+
+    const brand =
+      await Brand.findById(id);
 
     if (!brand) {
       return res.status(404).json({
         success: false,
-        message: "Brand not found.",
+        message:
+          "Brand not found.",
       });
     }
 
@@ -195,14 +409,19 @@ const deleteBrand = async (req, res) => {
 
     return res.status(200).json({
       success: true,
-      message: "Brand deleted successfully.",
+      message:
+        "Brand deleted successfully.",
     });
   } catch (error) {
-    console.error("Delete brand error:", error);
+    console.error(
+      "Delete brand error:",
+      error.message
+    );
 
     return res.status(500).json({
       success: false,
-      message: "Unable to delete brand.",
+      message:
+        "Unable to delete brand.",
     });
   }
 };
