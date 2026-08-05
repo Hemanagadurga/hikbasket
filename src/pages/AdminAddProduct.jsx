@@ -39,7 +39,8 @@ const initialFormData = {
 };
 
 function AdminAddProduct() {
-  const navigate = useNavigate();
+  const navigate =
+    useNavigate();
 
   const [
     formData,
@@ -77,6 +78,30 @@ function AdminAddProduct() {
     isSubmitting,
     setIsSubmitting,
   ] = useState(false);
+
+  // ========================================
+  // IMAGE STATES
+  // ========================================
+
+  const [
+    uploadedImageUrl,
+    setUploadedImageUrl,
+  ] = useState("");
+
+  const [
+    externalImageUrl,
+    setExternalImageUrl,
+  ] = useState("");
+
+  const [
+    externalImageStatus,
+    setExternalImageStatus,
+  ] = useState("idle");
+
+  // idle
+  // loading
+  // valid
+  // invalid
 
   // ========================================
   // CREATE SLUG
@@ -208,7 +233,7 @@ function AdminAddProduct() {
   }, []);
 
   // ========================================
-  // NORMAL INPUT CHANGE
+  // INPUT CHANGE
   // ========================================
 
   const handleChange = (
@@ -233,8 +258,6 @@ function AdminAddProduct() {
               : value,
         };
 
-        // Automatically generate
-        // slug from product name
         if (
           name === "name"
         ) {
@@ -270,10 +293,9 @@ function AdminAddProduct() {
       setFormData(
         (currentData) => ({
           ...currentData,
-
           category: "",
-
-          categorySlug: "",
+          categorySlug:
+            "",
         })
       );
 
@@ -296,18 +318,28 @@ function AdminAddProduct() {
   };
 
   // ========================================
-  // IMAGE URL CHANGE
+  // CLOUDINARY UPLOAD SUCCESS
   // ========================================
 
-  const handleImageUrlChange = (
-    event
+  const handleUploadSuccess = (
+    url
   ) => {
+    setUploadedImageUrl(
+      url
+    );
+
+    setExternalImageUrl(
+      ""
+    );
+
+    setExternalImageStatus(
+      "idle"
+    );
+
     setFormData(
       (currentData) => ({
         ...currentData,
-
-        image:
-          event.target.value,
+        image: url,
       })
     );
 
@@ -315,7 +347,77 @@ function AdminAddProduct() {
   };
 
   // ========================================
-  // SUBMIT PRODUCT
+  // EXTERNAL IMAGE URL
+  // ========================================
+
+  const handleExternalImageChange =
+    (event) => {
+      const value =
+        event.target.value;
+
+      setExternalImageUrl(
+        value
+      );
+
+      setUploadedImageUrl(
+        ""
+      );
+
+      setExternalImageStatus(
+        value
+          ? "loading"
+          : "idle"
+      );
+
+      setFormData(
+        (currentData) => ({
+          ...currentData,
+          image: "",
+        })
+      );
+
+      setMessage("");
+    };
+
+  // ========================================
+  // VALID EXTERNAL IMAGE
+  // ========================================
+
+  const handleExternalImageLoad =
+    () => {
+      setExternalImageStatus(
+        "valid"
+      );
+
+      setFormData(
+        (currentData) => ({
+          ...currentData,
+          image:
+            externalImageUrl,
+        })
+      );
+    };
+
+  // ========================================
+  // INVALID EXTERNAL IMAGE
+  // ========================================
+
+  const handleExternalImageError =
+    () => {
+      setExternalImageStatus(
+        "invalid"
+      );
+
+      setFormData(
+        (currentData) => ({
+          ...currentData,
+          image: "",
+        })
+      );
+    };
+
+  // ========================================
+  // SUBMIT
   // ========================================
 
   const handleSubmit = async (
@@ -323,7 +425,9 @@ function AdminAddProduct() {
   ) => {
     event.preventDefault();
 
-    if (!formData.category) {
+    if (
+      !formData.category
+    ) {
       setMessage(
         "Please select a product category."
       );
@@ -341,7 +445,7 @@ function AdminAddProduct() {
 
     if (!formData.image) {
       setMessage(
-        "Please upload a product image or provide an image URL."
+        "Please upload a product image or provide a valid image URL."
       );
 
       return;
@@ -397,6 +501,18 @@ function AdminAddProduct() {
         initialFormData
       );
 
+      setUploadedImageUrl(
+        ""
+      );
+
+      setExternalImageUrl(
+        ""
+      );
+
+      setExternalImageStatus(
+        "idle"
+      );
+
       setTimeout(() => {
         navigate(
           "/admin/products"
@@ -423,10 +539,6 @@ function AdminAddProduct() {
   return (
     <main className="admin-add-product-page">
       <div className="admin-add-product-container">
-
-        {/* =================================
-            HEADER
-        ================================= */}
 
         <div className="add-product-header">
           <div>
@@ -463,10 +575,7 @@ function AdminAddProduct() {
             handleSubmit
           }
         >
-
-          {/* =================================
-              BASIC INFORMATION
-          ================================= */}
+          {/* BASIC INFORMATION */}
 
           <section className="form-section">
             <div className="form-section-heading">
@@ -481,13 +590,8 @@ function AdminAddProduct() {
             </div>
 
             <div className="form-grid">
-
-              {/* PRODUCT NAME */}
-
               <div className="form-group form-group-full">
-                <label
-                  htmlFor="name"
-                >
+                <label htmlFor="name">
                   Product Name
                 </label>
 
@@ -506,12 +610,8 @@ function AdminAddProduct() {
                 />
               </div>
 
-              {/* PRODUCT SLUG */}
-
               <div className="form-group">
-                <label
-                  htmlFor="slug"
-                >
+                <label htmlFor="slug">
                   Product Slug
                 </label>
 
@@ -525,17 +625,12 @@ function AdminAddProduct() {
                   onChange={
                     handleChange
                   }
-                  placeholder="lenovo-loq-gaming-laptop"
                   required
                 />
               </div>
 
-              {/* BRAND */}
-
               <div className="form-group">
-                <label
-                  htmlFor="brand"
-                >
+                <label htmlFor="brand">
                   Brand
                 </label>
 
@@ -578,12 +673,8 @@ function AdminAddProduct() {
                 </select>
               </div>
 
-              {/* CATEGORY */}
-
               <div className="form-group">
-                <label
-                  htmlFor="category"
-                >
+                <label htmlFor="category">
                   Category
                 </label>
 
@@ -633,12 +724,8 @@ function AdminAddProduct() {
                 </select>
               </div>
 
-              {/* CATEGORY SLUG */}
-
               <div className="form-group">
-                <label
-                  htmlFor="categorySlug"
-                >
+                <label htmlFor="categorySlug">
                   Category Slug
                 </label>
 
@@ -650,38 +737,23 @@ function AdminAddProduct() {
                     formData.categorySlug
                   }
                   readOnly
-                  placeholder="Automatically selected"
                 />
               </div>
             </div>
           </section>
 
-          {/* =================================
-              PRICE AND RATING
-          ================================= */}
+          {/* PRICE */}
 
           <section className="form-section">
             <div className="form-section-heading">
               <h2>
                 Price and Rating
               </h2>
-
-              <p>
-                Add pricing,
-                rating and
-                availability
-                details.
-              </p>
             </div>
 
             <div className="form-grid">
-
-              {/* CURRENT PRICE */}
-
               <div className="form-group">
-                <label
-                  htmlFor="price"
-                >
+                <label htmlFor="price">
                   Current Price
                 </label>
 
@@ -696,17 +768,12 @@ function AdminAddProduct() {
                   onChange={
                     handleChange
                   }
-                  placeholder="92400"
                   required
                 />
               </div>
 
-              {/* OLD PRICE */}
-
               <div className="form-group">
-                <label
-                  htmlFor="oldPrice"
-                >
+                <label htmlFor="oldPrice">
                   Old Price
                 </label>
 
@@ -721,16 +788,11 @@ function AdminAddProduct() {
                   onChange={
                     handleChange
                   }
-                  placeholder="110000"
                 />
               </div>
 
-              {/* RATING */}
-
               <div className="form-group">
-                <label
-                  htmlFor="rating"
-                >
+                <label htmlFor="rating">
                   Rating
                 </label>
 
@@ -747,19 +809,13 @@ function AdminAddProduct() {
                   onChange={
                     handleChange
                   }
-                  placeholder="4.2"
                   required
                 />
               </div>
 
-              {/* REVIEWS */}
-
               <div className="form-group">
-                <label
-                  htmlFor="reviews"
-                >
-                  Number of
-                  Reviews
+                <label htmlFor="reviews">
+                  Number of Reviews
                 </label>
 
                 <input
@@ -773,16 +829,11 @@ function AdminAddProduct() {
                   onChange={
                     handleChange
                   }
-                  placeholder="0"
                 />
               </div>
 
-              {/* STOCK */}
-
               <div className="form-group">
-                <label
-                  htmlFor="stock"
-                >
+                <label htmlFor="stock">
                   Stock Status
                 </label>
 
@@ -818,9 +869,7 @@ function AdminAddProduct() {
             </div>
           </section>
 
-          {/* =================================
-              PRODUCT CONTENT
-          ================================= */}
+          {/* PRODUCT CONTENT */}
 
           <section className="form-section">
             <div className="form-section-heading">
@@ -829,136 +878,78 @@ function AdminAddProduct() {
               </h2>
 
               <p>
-                Add the image and
-                product descriptions.
+                Upload an image or
+                use a permitted
+                image URL.
               </p>
             </div>
 
             <div className="form-grid">
-
-              {/* =================================
-                  PRODUCT IMAGE
-              ================================= */}
-
               <div className="form-group form-group-full">
+
                 <label>
                   Product Image
                 </label>
 
-                {/* UPLOAD IMAGE */}
-
                 <ImageUpload
-                  imageUrl={
-                    formData.image
-                  }
-                  onUploadSuccess={(
+                  uploadedImageUrl={
                     uploadedImageUrl
-                  ) => {
-                    setFormData(
-                      (
-                        currentData
-                      ) => ({
-                        ...currentData,
-
-                        image:
-                          uploadedImageUrl,
-                      })
-                    );
-
-                    setMessage(
-                      ""
-                    );
-                  }}
+                  }
+                  onUploadSuccess={
+                    handleUploadSuccess
+                  }
                 />
 
                 <div
                   style={{
-                    margin:
-                      "18px 0",
                     textAlign:
                       "center",
+                    margin:
+                      "20px 0",
                     fontWeight:
                       "700",
-                    color:
-                      "#6b7280",
                   }}
                 >
                   OR
                 </div>
 
-                {/* IMAGE URL */}
-
-                <label
-                  htmlFor="image"
-                  style={{
-                    display:
-                      "block",
-                    marginBottom:
-                      "8px",
-                  }}
-                >
+                <label htmlFor="externalImage">
                   Product Image URL
                 </label>
 
                 <input
-                  id="image"
-                  name="image"
+                  id="externalImage"
                   type="url"
                   value={
-                    formData.image
+                    externalImageUrl
                   }
                   onChange={
-                    handleImageUrlChange
+                    handleExternalImageChange
                   }
-                  placeholder="https://example.com/product-image.jpg"
+                  placeholder="https://example.com/product.jpg"
                 />
 
-                <p
-                  style={{
-                    marginTop:
-                      "7px",
-                    fontSize:
-                      "13px",
-                    color:
-                      "#6b7280",
-                  }}
-                >
-                  Upload an image
-                  above or paste a
-                  permitted product
-                  image URL.
-                </p>
-
-                {/* IMAGE PREVIEW */}
-
-                {formData.image && (
+                {externalImageUrl && (
                   <div
                     style={{
                       marginTop:
                         "20px",
                     }}
                   >
-                    <p
-                      style={{
-                        fontWeight:
-                          "700",
-                        marginBottom:
-                          "10px",
-                      }}
-                    >
-                      Image Preview
-                    </p>
-
                     <img
                       src={
-                        formData.image
+                        externalImageUrl
                       }
-                      alt="Product preview"
+                      alt="External product preview"
+                      onLoad={
+                        handleExternalImageLoad
+                      }
+                      onError={
+                        handleExternalImageError
+                      }
                       style={{
                         width:
                           "220px",
-                        maxWidth:
-                          "100%",
                         height:
                           "220px",
                         objectFit:
@@ -969,41 +960,58 @@ function AdminAddProduct() {
                           "12px",
                         padding:
                           "10px",
-                        background:
-                          "#ffffff",
-                      }}
-                      onError={(
-                        event
-                      ) => {
-                        event.currentTarget.style.opacity =
-                          "0.3";
-                      }}
-                      onLoad={(
-                        event
-                      ) => {
-                        event.currentTarget.style.opacity =
-                          "1";
                       }}
                     />
+
+                    {externalImageStatus ===
+                      "loading" && (
+                      <p>
+                        Checking
+                        image...
+                      </p>
+                    )}
+
+                    {externalImageStatus ===
+                      "valid" && (
+                      <p
+                        style={{
+                          color:
+                            "green",
+                        }}
+                      >
+                        Image URL is
+                        valid.
+                      </p>
+                    )}
+
+                    {externalImageStatus ===
+                      "invalid" && (
+                      <p
+                        style={{
+                          color:
+                            "red",
+                        }}
+                      >
+                        This image
+                        URL could not
+                        be loaded.
+                      </p>
+                    )}
                   </div>
                 )}
 
                 {!formData.image && (
                   <p className="image-required-message">
-                    Upload a product
-                    image or provide
-                    an image URL
+                    Upload an image
+                    or provide a
+                    valid image URL
                     before saving.
                   </p>
                 )}
               </div>
 
-              {/* SHORT DESCRIPTION */}
-
               <div className="form-group form-group-full">
-                <label
-                  htmlFor="shortDescription"
-                >
+                <label htmlFor="shortDescription">
                   Short Description
                 </label>
 
@@ -1017,17 +1025,12 @@ function AdminAddProduct() {
                   onChange={
                     handleChange
                   }
-                  placeholder="Write a short summary for product cards."
                   required
                 />
               </div>
 
-              {/* FULL DESCRIPTION */}
-
               <div className="form-group form-group-full">
-                <label
-                  htmlFor="description"
-                >
+                <label htmlFor="description">
                   Full Description
                 </label>
 
@@ -1041,17 +1044,12 @@ function AdminAddProduct() {
                   onChange={
                     handleChange
                   }
-                  placeholder="Write the complete product description."
                   required
                 />
               </div>
 
-              {/* BEST FOR */}
-
               <div className="form-group form-group-full">
-                <label
-                  htmlFor="bestFor"
-                >
+                <label htmlFor="bestFor">
                   Best For
                 </label>
 
@@ -1065,37 +1063,23 @@ function AdminAddProduct() {
                   onChange={
                     handleChange
                   }
-                  placeholder="Students, programmers, gamers and creators"
                 />
               </div>
             </div>
           </section>
 
-          {/* =================================
-              AFFILIATE LINKS
-          ================================= */}
+          {/* AFFILIATE LINKS */}
 
           <section className="form-section">
             <div className="form-section-heading">
               <h2>
                 Affiliate Links
               </h2>
-
-              <p>
-                Add product links
-                from supported
-                shopping platforms.
-              </p>
             </div>
 
             <div className="form-grid">
-
-              {/* AMAZON */}
-
               <div className="form-group form-group-full">
-                <label
-                  htmlFor="amazonLink"
-                >
+                <label htmlFor="amazonLink">
                   Amazon Affiliate
                   Link
                 </label>
@@ -1114,12 +1098,8 @@ function AdminAddProduct() {
                 />
               </div>
 
-              {/* FLIPKART */}
-
               <div className="form-group form-group-full">
-                <label
-                  htmlFor="flipkartLink"
-                >
+                <label htmlFor="flipkartLink">
                   Flipkart Affiliate
                   Link
                 </label>
@@ -1134,11 +1114,8 @@ function AdminAddProduct() {
                   onChange={
                     handleChange
                   }
-                  placeholder="https://www.flipkart.com/..."
                 />
               </div>
-
-              {/* FEATURED */}
 
               <label className="featured-checkbox">
                 <input
@@ -1160,19 +1137,11 @@ function AdminAddProduct() {
             </div>
           </section>
 
-          {/* =================================
-              MESSAGE
-          ================================= */}
-
           {message && (
             <div className="form-message">
               {message}
             </div>
           )}
-
-          {/* =================================
-              ACTIONS
-          ================================= */}
 
           <div className="form-actions">
             <button
