@@ -1,7 +1,10 @@
 import axios from "axios";
 
 const api = axios.create({
-baseURL: `${import.meta.env.VITE_API_URL || "http://localhost:5000"}/api`,
+  baseURL:
+    import.meta.env.VITE_API_URL ||
+    "http://localhost:5000/api",
+
   headers: {
     "Content-Type": "application/json",
   },
@@ -10,14 +13,19 @@ baseURL: `${import.meta.env.VITE_API_URL || "http://localhost:5000"}/api`,
 // Send JWT token with requests
 api.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem("hikbasket-token");
+    const token =
+      localStorage.getItem(
+        "hikbasket-token"
+      );
 
     if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
+      config.headers.Authorization =
+        `Bearer ${token}`;
     }
 
     return config;
   },
+
   (error) => {
     return Promise.reject(error);
   }
@@ -28,12 +36,23 @@ api.interceptors.response.use(
   (response) => response,
 
   (error) => {
-    if (error.response?.status === 401) {
-      localStorage.removeItem("hikbasket-token");
-      localStorage.removeItem("hikbasket-admin");
+    if (
+      error.response?.status === 401
+    ) {
+      localStorage.removeItem(
+        "hikbasket-token"
+      );
 
-      if (window.location.pathname !== "/login") {
-        window.location.href = "/login";
+      localStorage.removeItem(
+        "hikbasket-admin"
+      );
+
+      if (
+        window.location.pathname !==
+        "/login"
+      ) {
+        window.location.href =
+          "/login";
       }
     }
 
