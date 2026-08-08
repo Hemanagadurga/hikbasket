@@ -307,3 +307,134 @@
   font-size: 12px;
   line-height: 1.5;
 }
+/* ========================================
+   INLINE BRAND / CATEGORY HEADER
+======================================== */
+
+.inline-field-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.inline-field-heading label {
+  margin: 0;
+}
+
+.manage-field-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+
+  border: none;
+  background: transparent;
+
+  color: #07883f;
+
+  font-size: 12px;
+  font-weight: 700;
+
+  cursor: pointer;
+}
+
+.manage-field-button:hover {
+  text-decoration: underline;
+}
+
+/* ========================================
+   NEW BRAND / CATEGORY BOX
+======================================== */
+
+.inline-new-item-box {
+  margin-top: 12px;
+
+  padding: 15px;
+
+  border: 1px solid #d7e8df;
+  border-radius: 10px;
+
+  background: #f7fbf9;
+}
+
+.inline-new-item-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+
+  margin-bottom: 10px;
+
+  color: #0f5132;
+
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.inline-new-item-box input {
+  width: 100%;
+
+  box-sizing: border-box;
+
+  padding: 11px 13px;
+
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+
+  background: #ffffff;
+
+  font-size: 14px;
+  outline: none;
+}
+
+/* ========================================
+   ADD BUTTON
+======================================== */
+
+.inline-add-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+
+  margin-top: 10px;
+
+  padding: 10px 15px;
+
+  border: none;
+  border-radius: 8px;
+
+  background: #07883f;
+  color: #ffffff;
+
+  font-size: 13px;
+  font-weight: 700;
+
+  cursor: pointer;
+}
+
+.inline-add-button:hover:not(:disabled) {
+  background: #056c33;
+}
+
+.inline-add-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* ========================================
+   SUCCESS / INFO MESSAGE
+======================================== */
+
+.inline-save-message {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+
+  margin-top: 9px;
+
+  color: #08783e;
+
+  font-size: 13px;
+  font-weight: 600;
+}
