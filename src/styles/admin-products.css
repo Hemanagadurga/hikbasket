@@ -445,3 +445,58 @@
     width: 100%;
   }
 }
+/* ========================================
+   PRODUCT HEADER ACTIONS
+======================================== */
+
+.products-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* ========================================
+   IMPORT PRODUCT BUTTON
+======================================== */
+
+.import-product-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  min-height: 44px;
+  padding: 10px 18px;
+
+  border: none;
+  border-radius: 10px;
+
+  background: #111827;
+  color: #ffffff;
+
+  font-size: 14px;
+  font-weight: 700;
+
+  cursor: pointer;
+
+  transition:
+    transform 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.import-product-btn:hover {
+  transform: translateY(-1px);
+  opacity: 0.92;
+}
+
+@media (max-width: 700px) {
+  .products-header-actions {
+    width: 100%;
+  }
+
+  .import-product-btn,
+  .add-btn {
+    flex: 1;
+  }
+}

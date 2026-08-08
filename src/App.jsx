@@ -33,6 +33,7 @@ import AdminAddGuide from "./pages/AdminAddGuide";
 import AdminEditGuide from "./pages/AdminEditGuide";
 import AdminReviews from "./pages/AdminReviews";
 import NotFound from "./pages/NotFound";
+import AdminImportProduct from "./pages/AdminImportProduct";
 function App() {
   return (
     <div className="app">
@@ -150,7 +151,14 @@ function App() {
             </ProtectedRoute>
           }
         />
-
+<Route
+  path="/admin/products/import"
+  element={
+    <ProtectedRoute>
+      <AdminImportProduct />
+    </ProtectedRoute>
+  }
+/>
         <Route
           path="/admin/products/add"
           element={

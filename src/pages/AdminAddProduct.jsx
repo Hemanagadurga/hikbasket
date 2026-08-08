@@ -6,6 +6,8 @@ import {
 import {
   ArrowLeft,
   Save,
+  ExternalLink,
+  Plus,
 } from "lucide-react";
 
 import {
@@ -13,10 +15,23 @@ import {
 } from "react-router-dom";
 
 import api from "../services/api";
-
 import ImageUpload from "../components/ImageUpload";
 
 import "../styles/admin-add-product.css";
+
+// ========================================
+// SPECIAL SELECT VALUES
+// ========================================
+
+const NEW_BRAND_VALUE =
+  "__add_new_brand__";
+
+const NEW_CATEGORY_VALUE =
+  "__add_new_category__";
+
+// ========================================
+// INITIAL PRODUCT DATA
+// ========================================
 
 const initialFormData = {
   name: "",
@@ -24,23 +39,52 @@ const initialFormData = {
   brand: "",
   category: "",
   categorySlug: "",
+
   price: "",
   oldPrice: "",
   rating: "",
   reviews: "",
+
   stock: "",
+
   image: "",
+
   shortDescription: "",
   description: "",
   bestFor: "",
+
   amazonLink: "",
   flipkartLink: "",
+
   featured: false,
 };
+
+// ========================================
+// SLUG HELPER
+// ========================================
+
+const createSlug = (
+  value = ""
+) => {
+  return String(value)
+    .trim()
+    .toLowerCase()
+    .replace(/&/g, "and")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+};
+
+// ========================================
+// COMPONENT
+// ========================================
 
 function AdminAddProduct() {
   const navigate =
     useNavigate();
+
+  // ========================================
+  // PRODUCT STATE
+  // ========================================
 
   const [
     formData,
@@ -48,6 +92,10 @@ function AdminAddProduct() {
   ] = useState(
     initialFormData
   );
+
+  // ========================================
+  // CATEGORY STATE
+  // ========================================
 
   const [
     categories,
@@ -60,6 +108,25 @@ function AdminAddProduct() {
   ] = useState(true);
 
   const [
+    categorySelection,
+    setCategorySelection,
+  ] = useState("");
+
+  const [
+    newCategoryName,
+    setNewCategoryName,
+  ] = useState("");
+
+  const [
+    creatingCategory,
+    setCreatingCategory,
+  ] = useState(false);
+
+  // ========================================
+  // BRAND STATE
+  // ========================================
+
+  const [
     brands,
     setBrands,
   ] = useState([]);
@@ -70,6 +137,25 @@ function AdminAddProduct() {
   ] = useState(true);
 
   const [
+    brandSelection,
+    setBrandSelection,
+  ] = useState("");
+
+  const [
+    newBrandName,
+    setNewBrandName,
+  ] = useState("");
+
+  const [
+    creatingBrand,
+    setCreatingBrand,
+  ] = useState(false);
+
+  // ========================================
+  // FORM STATE
+  // ========================================
+
+  const [
     message,
     setMessage,
   ] = useState("");
@@ -78,51 +164,6 @@ function AdminAddProduct() {
     isSubmitting,
     setIsSubmitting,
   ] = useState(false);
-
-  // ========================================
-  // IMAGE STATES
-  // ========================================
-
-  const [
-    uploadedImageUrl,
-    setUploadedImageUrl,
-  ] = useState("");
-
-  const [
-    externalImageUrl,
-    setExternalImageUrl,
-  ] = useState("");
-
-  const [
-    externalImageStatus,
-    setExternalImageStatus,
-  ] = useState("idle");
-
-  // idle
-  // loading
-  // valid
-  // invalid
-
-  // ========================================
-  // CREATE SLUG
-  // ========================================
-
-  const createSlug = (
-    value = ""
-  ) => {
-    return String(value)
-      .trim()
-      .toLowerCase()
-      .replace(/&/g, "and")
-      .replace(
-        /[^a-z0-9]+/g,
-        "-"
-      )
-      .replace(
-        /^-+|-+$/g,
-        ""
-      );
-  };
 
   // ========================================
   // LOAD CATEGORIES
@@ -147,8 +188,7 @@ function AdminAddProduct() {
             )
               ? response.data
               : response.data
-                  .categories ||
-                [];
+                  .categories || [];
 
           setCategories(
             categoryData.filter(
@@ -201,8 +241,7 @@ function AdminAddProduct() {
             )
               ? response.data
               : response.data
-                  .brands ||
-                [];
+                  .brands || [];
 
           setBrands(
             brandData.filter(
@@ -233,7 +272,7 @@ function AdminAddProduct() {
   }, []);
 
   // ========================================
-  // INPUT CHANGE
+  // NORMAL PRODUCT FIELD CHANGE
   // ========================================
 
   const handleChange = (
@@ -247,298 +286,632 @@ function AdminAddProduct() {
     } = event.target;
 
     setFormData(
-      (currentData) => {
-        const updatedData = {
-          ...currentData,
+      (currentData) => ({
+        ...currentData,
 
-          [name]:
-            type ===
-            "checkbox"
-              ? checked
-              : value,
-        };
-
-        if (
-          name === "name"
-        ) {
-          updatedData.slug =
-            createSlug(value);
-        }
-
-        return updatedData;
-      }
+        [name]:
+          type === "checkbox"
+            ? checked
+            : value,
+      })
     );
 
     setMessage("");
   };
 
   // ========================================
-  // CATEGORY CHANGE
+  // BRAND DROPDOWN
   // ========================================
 
-  const handleCategoryChange = (
+  const handleBrandChange = (
     event
   ) => {
-    const selectedCategoryId =
+    const value =
       event.target.value;
 
-    const selectedCategory =
-      categories.find(
-        (category) =>
-          category._id ===
-          selectedCategoryId
-      );
+    setBrandSelection(value);
 
-    if (!selectedCategory) {
+    setMessage("");
+
+    // User selected "Add new brand"
+    if (
+      value ===
+      NEW_BRAND_VALUE
+    ) {
       setFormData(
         (currentData) => ({
           ...currentData,
-          category: "",
-          categorySlug:
-            "",
+          brand: "",
         })
       );
 
       return;
     }
+
+    // User selected no brand
+    if (!value) {
+      setFormData(
+        (currentData) => ({
+          ...currentData,
+          brand: "",
+        })
+      );
+
+      return;
+    }
+
+    // Existing brand selected
+    const selectedBrand =
+      brands.find(
+        (brand) =>
+          brand._id === value
+      );
+
+    setFormData(
+      (currentData) => ({
+        ...currentData,
+
+        brand:
+          selectedBrand?.name ||
+          "",
+      })
+    );
+
+    setNewBrandName("");
+  };
+
+  // ========================================
+  // CATEGORY DROPDOWN
+  // ========================================
+
+  const handleCategoryChange = (
+    event
+  ) => {
+    const value =
+      event.target.value;
+
+    setCategorySelection(
+      value
+    );
+
+    setMessage("");
+
+    // Add new category
+    if (
+      value ===
+      NEW_CATEGORY_VALUE
+    ) {
+      setFormData(
+        (currentData) => ({
+          ...currentData,
+
+          category: "",
+          categorySlug: "",
+        })
+      );
+
+      return;
+    }
+
+    // Nothing selected
+    if (!value) {
+      setFormData(
+        (currentData) => ({
+          ...currentData,
+
+          category: "",
+          categorySlug: "",
+        })
+      );
+
+      return;
+    }
+
+    // Existing category
+    const selectedCategory =
+      categories.find(
+        (category) =>
+          category._id === value
+      );
 
     setFormData(
       (currentData) => ({
         ...currentData,
 
         category:
-          selectedCategory.name,
+          selectedCategory?.name ||
+          "",
 
         categorySlug:
-          selectedCategory.slug,
-      })
-    );
-
-    setMessage("");
-  };
-
-  // ========================================
-  // CLOUDINARY UPLOAD SUCCESS
-  // ========================================
-
-  const handleUploadSuccess = (
-    url
-  ) => {
-    setUploadedImageUrl(
-      url
-    );
-
-    setExternalImageUrl(
-      ""
-    );
-
-    setExternalImageStatus(
-      "idle"
-    );
-
-    setFormData(
-      (currentData) => ({
-        ...currentData,
-        image: url,
-      })
-    );
-
-    setMessage("");
-  };
-
-  // ========================================
-  // EXTERNAL IMAGE URL
-  // ========================================
-
-  const handleExternalImageChange =
-    (event) => {
-      const value =
-        event.target.value;
-
-      setExternalImageUrl(
-        value
-      );
-
-      setUploadedImageUrl(
-        ""
-      );
-
-      setExternalImageStatus(
-        value
-          ? "loading"
-          : "idle"
-      );
-
-      setFormData(
-        (currentData) => ({
-          ...currentData,
-          image: "",
-        })
-      );
-
-      setMessage("");
-    };
-
-  // ========================================
-  // VALID EXTERNAL IMAGE
-  // ========================================
-
-  const handleExternalImageLoad =
-    () => {
-      setExternalImageStatus(
-        "valid"
-      );
-
-      setFormData(
-        (currentData) => ({
-          ...currentData,
-          image:
-            externalImageUrl,
-        })
-      );
-    };
-
-  // ========================================
-  // INVALID EXTERNAL IMAGE
-  // ========================================
-
-  const handleExternalImageError =
-    () => {
-      setExternalImageStatus(
-        "invalid"
-      );
-
-      setFormData(
-        (currentData) => ({
-          ...currentData,
-          image: "",
-        })
-      );
-    };
-
-  // ========================================
-  // SUBMIT
-  // ========================================
-
-  const handleSubmit = async (
-    event
-  ) => {
-    event.preventDefault();
-
-    if (
-      !formData.category
-    ) {
-      setMessage(
-        "Please select a product category."
-      );
-
-      return;
-    }
-
-    if (!formData.brand) {
-      setMessage(
-        "Please select a product brand."
-      );
-
-      return;
-    }
-
-    if (!formData.image) {
-      setMessage(
-        "Please upload a product image or provide a valid image URL."
-      );
-
-      return;
-    }
-
-    try {
-      setIsSubmitting(
-        true
-      );
-
-      setMessage("");
-
-      const productData = {
-        ...formData,
-
-        price:
-          Number(
-            formData.price
+          selectedCategory?.slug ||
+          createSlug(
+            selectedCategory?.name
           ),
+      })
+    );
 
-        oldPrice:
-          formData.oldPrice
-            ? Number(
-                formData.oldPrice
-              )
-            : 0,
-
-        rating:
-          formData.rating
-            ? Number(
-                formData.rating
-              )
-            : 0,
-
-        reviews:
-          formData.reviews
-            ? Number(
-                formData.reviews
-              )
-            : 0,
-      };
-
-      await api.post(
-        "/products",
-        productData
-      );
-
-      setMessage(
-        "Product added successfully."
-      );
-
-      setFormData(
-        initialFormData
-      );
-
-      setUploadedImageUrl(
-        ""
-      );
-
-      setExternalImageUrl(
-        ""
-      );
-
-      setExternalImageStatus(
-        "idle"
-      );
-
-      setTimeout(() => {
-        navigate(
-          "/admin/products"
-        );
-      }, 1000);
-    } catch (error) {
-      console.error(
-        "Unable to add product:",
-        error
-      );
-
-      setMessage(
-        error.response?.data
-          ?.message ||
-          "Unable to add product. Please try again."
-      );
-    } finally {
-      setIsSubmitting(
-        false
-      );
-    }
+    setNewCategoryName("");
   };
+
+  // ========================================
+  // NEW CATEGORY SLUG PREVIEW
+  // ========================================
+
+  const displayedCategorySlug =
+    categorySelection ===
+    NEW_CATEGORY_VALUE
+      ? createSlug(
+          newCategoryName
+        )
+      : formData.categorySlug;
+
+  // ========================================
+  // RESOLVE / CREATE BRAND
+  // ========================================
+
+  const resolveBrand =
+    async () => {
+      // Existing brand selected
+      if (
+        brandSelection &&
+        brandSelection !==
+          NEW_BRAND_VALUE
+      ) {
+        const selectedBrand =
+          brands.find(
+            (brand) =>
+              brand._id ===
+              brandSelection
+          );
+
+        if (!selectedBrand) {
+          throw new Error(
+            "Selected brand could not be found."
+          );
+        }
+
+        return selectedBrand.name;
+      }
+
+      // New brand selected
+      if (
+        brandSelection ===
+        NEW_BRAND_VALUE
+      ) {
+        const brandName =
+          newBrandName.trim();
+
+        if (!brandName) {
+          throw new Error(
+            "Please enter the new brand name."
+          );
+        }
+
+        // Check if it actually
+        // already exists
+        const existingBrand =
+          brands.find(
+            (brand) =>
+              brand.name
+                ?.trim()
+                .toLowerCase() ===
+              brandName.toLowerCase()
+          );
+
+        if (existingBrand) {
+          return existingBrand.name;
+        }
+
+        setCreatingBrand(
+          true
+        );
+
+        try {
+          const response =
+            await api.post(
+              "/brands",
+              {
+                name:
+                  brandName,
+
+                slug:
+                  createSlug(
+                    brandName
+                  ),
+
+                description:
+                  "",
+
+                logo: "",
+
+                featured:
+                  false,
+
+                active:
+                  true,
+              }
+            );
+
+          const createdBrand =
+            response.data
+              ?.brand ||
+            response.data
+              ?.data ||
+            response.data;
+
+          if (
+            createdBrand?._id
+          ) {
+            setBrands(
+              (currentBrands) => [
+                ...currentBrands,
+                createdBrand,
+              ]
+            );
+          }
+
+          return (
+            createdBrand?.name ||
+            brandName
+          );
+        } finally {
+          setCreatingBrand(
+            false
+          );
+        }
+      }
+
+      // Brand is optional in Product schema,
+      // but your current UI requires one.
+      if (
+        formData.brand
+      ) {
+        return formData.brand;
+      }
+
+      throw new Error(
+        "Please select a brand or add a new brand."
+      );
+    };
+
+  // ========================================
+  // RESOLVE / CREATE CATEGORY
+  // ========================================
+
+  const resolveCategory =
+    async () => {
+      // Existing category
+      if (
+        categorySelection &&
+        categorySelection !==
+          NEW_CATEGORY_VALUE
+      ) {
+        const selectedCategory =
+          categories.find(
+            (category) =>
+              category._id ===
+              categorySelection
+          );
+
+        if (!selectedCategory) {
+          throw new Error(
+            "Selected category could not be found."
+          );
+        }
+
+        return {
+          name:
+            selectedCategory.name,
+
+          slug:
+            selectedCategory.slug ||
+            createSlug(
+              selectedCategory.name
+            ),
+        };
+      }
+
+      // New category
+      if (
+        categorySelection ===
+        NEW_CATEGORY_VALUE
+      ) {
+        const categoryName =
+          newCategoryName.trim();
+
+        if (!categoryName) {
+          throw new Error(
+            "Please enter the new category name."
+          );
+        }
+
+        // Check again for duplicate name
+        const existingCategory =
+          categories.find(
+            (category) =>
+              category.name
+                ?.trim()
+                .toLowerCase() ===
+              categoryName.toLowerCase()
+          );
+
+        if (
+          existingCategory
+        ) {
+          return {
+            name:
+              existingCategory.name,
+
+            slug:
+              existingCategory.slug ||
+              createSlug(
+                existingCategory.name
+              ),
+          };
+        }
+
+        const categorySlug =
+          createSlug(
+            categoryName
+          );
+
+        setCreatingCategory(
+          true
+        );
+
+        try {
+          const response =
+            await api.post(
+              "/categories",
+              {
+                name:
+                  categoryName,
+
+                slug:
+                  categorySlug,
+
+                description:
+                  "",
+
+                image: "",
+
+                featured:
+                  false,
+
+                active:
+                  true,
+              }
+            );
+
+          const createdCategory =
+            response.data
+              ?.category ||
+            response.data
+              ?.data ||
+            response.data;
+
+          if (
+            createdCategory?._id
+          ) {
+            setCategories(
+              (
+                currentCategories
+              ) => [
+                ...currentCategories,
+                createdCategory,
+              ]
+            );
+          }
+
+          return {
+            name:
+              createdCategory
+                ?.name ||
+              categoryName,
+
+            slug:
+              createdCategory
+                ?.slug ||
+              categorySlug,
+          };
+        } finally {
+          setCreatingCategory(
+            false
+          );
+        }
+      }
+
+      throw new Error(
+        "Please select a category or add a new category."
+      );
+    };
+
+  // ========================================
+  // SAVE PRODUCT
+  // ========================================
+
+  const handleSubmit =
+    async (event) => {
+      event.preventDefault();
+
+      setMessage("");
+
+      // Product image
+      if (!formData.image) {
+        setMessage(
+          "Please upload a product image."
+        );
+
+        return;
+      }
+
+      // New brand selected but blank
+      if (
+        brandSelection ===
+          NEW_BRAND_VALUE &&
+        !newBrandName.trim()
+      ) {
+        setMessage(
+          "Please enter the new brand name."
+        );
+
+        return;
+      }
+
+      // New category selected but blank
+      if (
+        categorySelection ===
+          NEW_CATEGORY_VALUE &&
+        !newCategoryName.trim()
+      ) {
+        setMessage(
+          "Please enter the new category name."
+        );
+
+        return;
+      }
+
+      try {
+        setIsSubmitting(
+          true
+        );
+
+        // ========================================
+        // 1. BRAND
+        // ========================================
+
+        const resolvedBrand =
+          await resolveBrand();
+
+        // ========================================
+        // 2. CATEGORY
+        // ========================================
+
+        const resolvedCategory =
+          await resolveCategory();
+
+        // ========================================
+        // 3. PRODUCT DATA
+        // ========================================
+
+        const productData = {
+          ...formData,
+
+          brand:
+            resolvedBrand,
+
+          category:
+            resolvedCategory.name,
+
+          categorySlug:
+            resolvedCategory.slug,
+
+          price:
+            Number(
+              formData.price
+            ),
+
+          oldPrice:
+            formData.oldPrice
+              ? Number(
+                  formData.oldPrice
+                )
+              : 0,
+
+          rating:
+            formData.rating
+              ? Number(
+                  formData.rating
+                )
+              : 0,
+
+          reviews:
+            formData.reviews
+              ? Number(
+                  formData.reviews
+                )
+              : 0,
+        };
+
+        // ========================================
+        // 4. SAVE PRODUCT
+        // ========================================
+
+        await api.post(
+          "/products",
+          productData
+        );
+
+        setMessage(
+          "Product added successfully."
+        );
+
+        // Reset
+        setFormData(
+          initialFormData
+        );
+
+        setBrandSelection(
+          ""
+        );
+
+        setCategorySelection(
+          ""
+        );
+
+        setNewBrandName(
+          ""
+        );
+
+        setNewCategoryName(
+          ""
+        );
+
+        // Back to products
+        setTimeout(() => {
+          navigate(
+            "/admin/products"
+          );
+        }, 1000);
+      } catch (error) {
+        console.error(
+          "Unable to add product:",
+          error
+        );
+
+        setMessage(
+          error.response?.data
+            ?.message ||
+            error.message ||
+            "Unable to add product. Please try again."
+        );
+      } finally {
+        setIsSubmitting(
+          false
+        );
+      }
+    };
+
+  // ========================================
+  // SAVING STATUS
+  // ========================================
+
+  const busy =
+    isSubmitting ||
+    creatingBrand ||
+    creatingCategory;
+
+  // ========================================
+  // UI
+  // ========================================
 
   return (
     <main className="admin-add-product-page">
       <div className="admin-add-product-container">
+
+        {/* ========================================
+            HEADER
+        ======================================== */}
 
         <div className="add-product-header">
           <div>
@@ -575,7 +948,10 @@ function AdminAddProduct() {
             handleSubmit
           }
         >
-          {/* BASIC INFORMATION */}
+
+          {/* ========================================
+              BASIC INFORMATION
+          ======================================== */}
 
           <section className="form-section">
             <div className="form-section-heading">
@@ -590,6 +966,9 @@ function AdminAddProduct() {
             </div>
 
             <div className="form-grid">
+
+              {/* PRODUCT NAME */}
+
               <div className="form-group form-group-full">
                 <label htmlFor="name">
                   Product Name
@@ -605,10 +984,12 @@ function AdminAddProduct() {
                   onChange={
                     handleChange
                   }
-                  placeholder="Example: Lenovo LOQ Gaming Laptop"
+                  placeholder="Example: KrazyKudy Women's Embroidered Kurti"
                   required
                 />
               </div>
+
+              {/* PRODUCT SLUG */}
 
               <div className="form-group">
                 <label htmlFor="slug">
@@ -625,27 +1006,51 @@ function AdminAddProduct() {
                   onChange={
                     handleChange
                   }
+                  placeholder="krazzykudy-womens-embroidered-kurti"
                   required
                 />
               </div>
 
+              {/* ========================================
+                  BRAND
+              ======================================== */}
+
               <div className="form-group">
-                <label htmlFor="brand">
-                  Brand
-                </label>
+
+                <div className="inline-field-heading">
+                  <label htmlFor="brandSelection">
+                    Brand
+                  </label>
+
+                  <button
+                    type="button"
+                    className="manage-field-button"
+                    onClick={() =>
+                      navigate(
+                        "/admin/brands"
+                      )
+                    }
+                  >
+                    <ExternalLink
+                      size={14}
+                    />
+
+                    Manage
+                  </button>
+                </div>
 
                 <select
-                  id="brand"
-                  name="brand"
+                  id="brandSelection"
                   value={
-                    formData.brand
+                    brandSelection
                   }
                   onChange={
-                    handleChange
+                    handleBrandChange
                   }
                   required
                   disabled={
-                    brandsLoading
+                    brandsLoading ||
+                    busy
                   }
                 >
                   <option value="">
@@ -661,7 +1066,7 @@ function AdminAddProduct() {
                           brand._id
                         }
                         value={
-                          brand.name
+                          brand._id
                         }
                       >
                         {
@@ -670,31 +1075,102 @@ function AdminAddProduct() {
                       </option>
                     )
                   )}
+
+                  <option
+                    value={
+                      NEW_BRAND_VALUE
+                    }
+                  >
+                    + Add New Brand
+                  </option>
                 </select>
+
+                {/* NEW BRAND */}
+
+                {brandSelection ===
+                  NEW_BRAND_VALUE && (
+                  <div className="inline-new-item-box">
+                    <div className="inline-new-item-title">
+                      <Plus
+                        size={17}
+                      />
+
+                      New Brand
+                    </div>
+
+                    <input
+                      type="text"
+                      value={
+                        newBrandName
+                      }
+                      onChange={(
+                        event
+                      ) => {
+                        setNewBrandName(
+                          event.target
+                            .value
+                        );
+
+                        setMessage(
+                          ""
+                        );
+                      }}
+                      placeholder="Example: KrazyKudy"
+                      maxLength={100}
+                      autoFocus
+                    />
+
+                    <p>
+                      This brand will
+                      automatically be
+                      added to Brand
+                      Management when you
+                      save this product.
+                    </p>
+                  </div>
+                )}
               </div>
 
+              {/* ========================================
+                  CATEGORY
+              ======================================== */}
+
               <div className="form-group">
-                <label htmlFor="category">
-                  Category
-                </label>
+
+                <div className="inline-field-heading">
+                  <label htmlFor="categorySelection">
+                    Category
+                  </label>
+
+                  <button
+                    type="button"
+                    className="manage-field-button"
+                    onClick={() =>
+                      navigate(
+                        "/admin/categories"
+                      )
+                    }
+                  >
+                    <ExternalLink
+                      size={14}
+                    />
+
+                    Manage
+                  </button>
+                </div>
 
                 <select
-                  id="category"
+                  id="categorySelection"
                   value={
-                    categories.find(
-                      (
-                        category
-                      ) =>
-                        category.name ===
-                        formData.category
-                    )?._id || ""
+                    categorySelection
                   }
                   onChange={
                     handleCategoryChange
                   }
                   required
                   disabled={
-                    categoriesLoading
+                    categoriesLoading ||
+                    busy
                   }
                 >
                   <option value="">
@@ -704,9 +1180,7 @@ function AdminAddProduct() {
                   </option>
 
                   {categories.map(
-                    (
-                      category
-                    ) => (
+                    (category) => (
                       <option
                         key={
                           category._id
@@ -721,8 +1195,63 @@ function AdminAddProduct() {
                       </option>
                     )
                   )}
+
+                  <option
+                    value={
+                      NEW_CATEGORY_VALUE
+                    }
+                  >
+                    + Add New Category
+                  </option>
                 </select>
+
+                {/* NEW CATEGORY */}
+
+                {categorySelection ===
+                  NEW_CATEGORY_VALUE && (
+                  <div className="inline-new-item-box">
+                    <div className="inline-new-item-title">
+                      <Plus
+                        size={17}
+                      />
+
+                      New Category
+                    </div>
+
+                    <input
+                      type="text"
+                      value={
+                        newCategoryName
+                      }
+                      onChange={(
+                        event
+                      ) => {
+                        setNewCategoryName(
+                          event.target
+                            .value
+                        );
+
+                        setMessage(
+                          ""
+                        );
+                      }}
+                      placeholder="Example: Women's Kurtis"
+                      maxLength={100}
+                      autoFocus
+                    />
+
+                    <p>
+                      This category will
+                      automatically be
+                      added to Category
+                      Management when you
+                      save this product.
+                    </p>
+                  </div>
+                )}
               </div>
+
+              {/* CATEGORY SLUG */}
 
               <div className="form-group">
                 <label htmlFor="categorySlug">
@@ -731,27 +1260,38 @@ function AdminAddProduct() {
 
                 <input
                   id="categorySlug"
-                  name="categorySlug"
                   type="text"
                   value={
-                    formData.categorySlug
+                    displayedCategorySlug
                   }
                   readOnly
+                  placeholder="Automatically generated"
                 />
               </div>
+
             </div>
           </section>
 
-          {/* PRICE */}
+          {/* ========================================
+              PRICE AND RATING
+          ======================================== */}
 
           <section className="form-section">
             <div className="form-section-heading">
               <h2>
                 Price and Rating
               </h2>
+
+              <p>
+                Add pricing,
+                rating and
+                availability
+                details.
+              </p>
             </div>
 
             <div className="form-grid">
+
               <div className="form-group">
                 <label htmlFor="price">
                   Current Price
@@ -768,6 +1308,7 @@ function AdminAddProduct() {
                   onChange={
                     handleChange
                   }
+                  placeholder="468"
                   required
                 />
               </div>
@@ -788,6 +1329,7 @@ function AdminAddProduct() {
                   onChange={
                     handleChange
                   }
+                  placeholder="2499"
                 />
               </div>
 
@@ -809,6 +1351,7 @@ function AdminAddProduct() {
                   onChange={
                     handleChange
                   }
+                  placeholder="4.1"
                   required
                 />
               </div>
@@ -829,6 +1372,7 @@ function AdminAddProduct() {
                   onChange={
                     handleChange
                   }
+                  placeholder="1292"
                 />
               </div>
 
@@ -849,8 +1393,7 @@ function AdminAddProduct() {
                   required
                 >
                   <option value="">
-                    Select stock
-                    status
+                    Select stock status
                   </option>
 
                   <option value="In Stock">
@@ -866,10 +1409,13 @@ function AdminAddProduct() {
                   </option>
                 </select>
               </div>
+
             </div>
           </section>
 
-          {/* PRODUCT CONTENT */}
+          {/* ========================================
+              PRODUCT CONTENT
+          ======================================== */}
 
           <section className="form-section">
             <div className="form-section-heading">
@@ -878,137 +1424,63 @@ function AdminAddProduct() {
               </h2>
 
               <p>
-                Upload an image or
-                use a permitted
-                image URL.
+                Add the image and
+                product descriptions.
               </p>
             </div>
 
             <div className="form-grid">
-              <div className="form-group form-group-full">
 
+              {/* IMAGE */}
+
+              <div className="form-group form-group-full">
                 <label>
                   Product Image
                 </label>
 
                 <ImageUpload
-                  uploadedImageUrl={
+                  imageUrl={
+                    formData.image
+                  }
+                  onUploadSuccess={(
                     uploadedImageUrl
-                  }
-                  onUploadSuccess={
-                    handleUploadSuccess
-                  }
-                />
+                  ) => {
+                    setFormData(
+                      (
+                        currentData
+                      ) => ({
+                        ...currentData,
 
-                <div
-                  style={{
-                    textAlign:
-                      "center",
-                    margin:
-                      "20px 0",
-                    fontWeight:
-                      "700",
+                        image:
+                          uploadedImageUrl,
+                      })
+                    );
+
+                    setMessage(
+                      ""
+                    );
                   }}
-                >
-                  OR
-                </div>
-
-                <label htmlFor="externalImage">
-                  Product Image URL
-                </label>
+                />
 
                 <input
-                  id="externalImage"
-                  type="url"
+                  name="image"
+                  type="hidden"
                   value={
-                    externalImageUrl
+                    formData.image
                   }
-                  onChange={
-                    handleExternalImageChange
-                  }
-                  placeholder="https://example.com/product.jpg"
+                  required
                 />
-
-                {externalImageUrl && (
-                  <div
-                    style={{
-                      marginTop:
-                        "20px",
-                    }}
-                  >
-                    <img
-                      src={
-                        externalImageUrl
-                      }
-                      alt="External product preview"
-                      onLoad={
-                        handleExternalImageLoad
-                      }
-                      onError={
-                        handleExternalImageError
-                      }
-                      style={{
-                        width:
-                          "220px",
-                        height:
-                          "220px",
-                        objectFit:
-                          "contain",
-                        border:
-                          "1px solid #e5e7eb",
-                        borderRadius:
-                          "12px",
-                        padding:
-                          "10px",
-                      }}
-                    />
-
-                    {externalImageStatus ===
-                      "loading" && (
-                      <p>
-                        Checking
-                        image...
-                      </p>
-                    )}
-
-                    {externalImageStatus ===
-                      "valid" && (
-                      <p
-                        style={{
-                          color:
-                            "green",
-                        }}
-                      >
-                        Image URL is
-                        valid.
-                      </p>
-                    )}
-
-                    {externalImageStatus ===
-                      "invalid" && (
-                      <p
-                        style={{
-                          color:
-                            "red",
-                        }}
-                      >
-                        This image
-                        URL could not
-                        be loaded.
-                      </p>
-                    )}
-                  </div>
-                )}
 
                 {!formData.image && (
                   <p className="image-required-message">
-                    Upload an image
-                    or provide a
-                    valid image URL
-                    before saving.
+                    Upload a product
+                    image before
+                    saving.
                   </p>
                 )}
               </div>
+
+              {/* SHORT DESCRIPTION */}
 
               <div className="form-group form-group-full">
                 <label htmlFor="shortDescription">
@@ -1025,9 +1497,12 @@ function AdminAddProduct() {
                   onChange={
                     handleChange
                   }
+                  placeholder="Write a short summary for product cards."
                   required
                 />
               </div>
+
+              {/* DESCRIPTION */}
 
               <div className="form-group form-group-full">
                 <label htmlFor="description">
@@ -1044,9 +1519,12 @@ function AdminAddProduct() {
                   onChange={
                     handleChange
                   }
+                  placeholder="Write the complete product description."
                   required
                 />
               </div>
+
+              {/* BEST FOR */}
 
               <div className="form-group form-group-full">
                 <label htmlFor="bestFor">
@@ -1063,21 +1541,32 @@ function AdminAddProduct() {
                   onChange={
                     handleChange
                   }
+                  placeholder="Daily wear, college, casual outings"
                 />
               </div>
+
             </div>
           </section>
 
-          {/* AFFILIATE LINKS */}
+          {/* ========================================
+              AFFILIATE LINKS
+          ======================================== */}
 
           <section className="form-section">
             <div className="form-section-heading">
               <h2>
                 Affiliate Links
               </h2>
+
+              <p>
+                Add product links
+                from supported
+                shopping platforms.
+              </p>
             </div>
 
             <div className="form-grid">
+
               <div className="form-group form-group-full">
                 <label htmlFor="amazonLink">
                   Amazon Affiliate
@@ -1094,7 +1583,7 @@ function AdminAddProduct() {
                   onChange={
                     handleChange
                   }
-                  placeholder="https://amzn.to/..."
+                  placeholder="https://link.amazon/..."
                 />
               </div>
 
@@ -1114,6 +1603,7 @@ function AdminAddProduct() {
                   onChange={
                     handleChange
                   }
+                  placeholder="https://www.flipkart.com/..."
                 />
               </div>
 
@@ -1134,8 +1624,13 @@ function AdminAddProduct() {
                   as featured
                 </span>
               </label>
+
             </div>
           </section>
+
+          {/* ========================================
+              MESSAGE
+          ======================================== */}
 
           {message && (
             <div className="form-message">
@@ -1143,7 +1638,12 @@ function AdminAddProduct() {
             </div>
           )}
 
+          {/* ========================================
+              ACTIONS
+          ======================================== */}
+
           <div className="form-actions">
+
             <button
               type="button"
               className="cancel-product-button"
@@ -1152,9 +1652,7 @@ function AdminAddProduct() {
                   "/admin/products"
                 )
               }
-              disabled={
-                isSubmitting
-              }
+              disabled={busy}
             >
               Cancel
             </button>
@@ -1162,19 +1660,23 @@ function AdminAddProduct() {
             <button
               type="submit"
               className="save-product-button"
-              disabled={
-                isSubmitting
-              }
+              disabled={busy}
             >
               <Save
                 size={18}
               />
 
-              {isSubmitting
-                ? "Saving..."
-                : "Save Product"}
+              {creatingBrand
+                ? "Creating Brand..."
+                : creatingCategory
+                  ? "Creating Category..."
+                  : isSubmitting
+                    ? "Saving..."
+                    : "Save Product"}
             </button>
+
           </div>
+
         </form>
       </div>
     </main>

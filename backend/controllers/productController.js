@@ -38,6 +38,97 @@ const cleanArray = (value) => {
 };
 
 // ========================================
+// AMAZON IMPORT HELPERS
+// ========================================
+
+const getMarketplaceFromUrl = (
+  urlString = ""
+) => {
+  try {
+    const url =
+      new URL(urlString);
+
+    const hostname =
+      url.hostname
+        .toLowerCase()
+        .replace(/^www\./, "");
+
+    // Amazon India
+    if (
+      hostname === "amazon.in" ||
+      hostname.endsWith(".amazon.in")
+    ) {
+      return "amazon";
+    }
+
+    // Amazon short link
+    if (
+      hostname === "amzn.in" ||
+      hostname.endsWith(".amzn.in")
+    ) {
+      return "amazon-short";
+    }
+
+    // Future marketplace support
+    if (
+      hostname === "meesho.com" ||
+      hostname.endsWith(".meesho.com")
+    ) {
+      return "meesho";
+    }
+
+    if (
+      hostname === "flipkart.com" ||
+      hostname.endsWith(".flipkart.com")
+    ) {
+      return "flipkart";
+    }
+
+    return "unsupported";
+  } catch {
+    return "invalid";
+  }
+};
+
+const extractAmazonAsin = (
+  urlString = ""
+) => {
+  try {
+    const url =
+      new URL(urlString);
+
+    const fullUrl =
+      `${url.pathname}${url.search}`;
+
+    const patterns = [
+      /\/dp\/([A-Z0-9]{10})(?:[/?]|$)/i,
+
+      /\/gp\/product\/([A-Z0-9]{10})(?:[/?]|$)/i,
+
+      /\/gp\/aw\/d\/([A-Z0-9]{10})(?:[/?]|$)/i,
+
+      /\/product\/([A-Z0-9]{10})(?:[/?]|$)/i,
+    ];
+
+    for (
+      const pattern of patterns
+    ) {
+      const match =
+        fullUrl.match(pattern);
+
+      if (match?.[1]) {
+        return match[1]
+          .toUpperCase();
+      }
+    }
+
+    return "";
+  } catch {
+    return "";
+  }
+};
+
+// ========================================
 // NORMALIZE PRODUCT INPUT
 // ========================================
 
@@ -62,28 +153,41 @@ const normalizeProductData = (
     "stock",
   ];
 
-  stringFields.forEach((field) => {
-    if (body[field] !== undefined) {
-      data[field] =
-        cleanString(body[field]);
+  stringFields.forEach(
+    (field) => {
+      if (
+        body[field] !== undefined
+      ) {
+        data[field] =
+          cleanString(
+            body[field]
+          );
+      }
     }
-  });
+  );
 
-  // Generate product slug from name
-  if (body.slug !== undefined) {
+  // Generate product slug
+  if (
+    body.slug !== undefined
+  ) {
     data.slug =
-      createSlug(body.slug);
+      createSlug(
+        body.slug
+      );
   } else if (
     !isUpdate &&
     body.name
   ) {
     data.slug =
-      createSlug(body.name);
+      createSlug(
+        body.name
+      );
   }
 
   // Generate category slug
   if (
-    body.categorySlug !== undefined
+    body.categorySlug !==
+    undefined
   ) {
     data.categorySlug =
       createSlug(
@@ -106,18 +210,28 @@ const normalizeProductData = (
     "reviews",
   ];
 
-  numberFields.forEach((field) => {
-    if (body[field] !== undefined) {
-      data[field] =
-        Number(body[field]);
+  numberFields.forEach(
+    (field) => {
+      if (
+        body[field] !==
+        undefined
+      ) {
+        data[field] =
+          Number(
+            body[field]
+          );
+      }
     }
-  });
+  );
 
   if (
-    body.featured !== undefined
+    body.featured !==
+    undefined
   ) {
     data.featured =
-      Boolean(body.featured);
+      Boolean(
+        body.featured
+      );
   }
 
   const arrayFields = [
@@ -126,12 +240,19 @@ const normalizeProductData = (
     "cons",
   ];
 
-  arrayFields.forEach((field) => {
-    if (body[field] !== undefined) {
-      data[field] =
-        cleanArray(body[field]);
+  arrayFields.forEach(
+    (field) => {
+      if (
+        body[field] !==
+        undefined
+      ) {
+        data[field] =
+          cleanArray(
+            body[field]
+          );
+      }
     }
-  });
+  );
 
   return data;
 };
@@ -140,7 +261,9 @@ const normalizeProductData = (
 // VALIDATE NUMBER INPUT
 // ========================================
 
-const validateNumbers = (data) => {
+const validateNumbers = (
+  data
+) => {
   const fields = [
     "price",
     "oldPrice",
@@ -148,10 +271,15 @@ const validateNumbers = (data) => {
     "reviews",
   ];
 
-  for (const field of fields) {
+  for (
+    const field of fields
+  ) {
     if (
-      data[field] !== undefined &&
-      Number.isNaN(data[field])
+      data[field] !==
+        undefined &&
+      Number.isNaN(
+        data[field]
+      )
     ) {
       return `${field} must be a valid number.`;
     }
@@ -170,26 +298,32 @@ const getProducts = async (
 ) => {
   try {
     const products =
-      await Product.find().sort({
-        createdAt: -1,
-      });
+      await Product.find()
+        .sort({
+          createdAt: -1,
+        });
 
-    return res.status(200).json({
-      success: true,
-      count: products.length,
-      products,
-    });
+    return res
+      .status(200)
+      .json({
+        success: true,
+        count:
+          products.length,
+        products,
+      });
   } catch (error) {
     console.error(
       "Get products error:",
       error.message
     );
 
-    return res.status(500).json({
-      success: false,
-      message:
-        "Unable to fetch products.",
-    });
+    return res
+      .status(500)
+      .json({
+        success: false,
+        message:
+          "Unable to fetch products.",
+      });
   }
 };
 
@@ -202,44 +336,56 @@ const getProductById = async (
   res
 ) => {
   try {
-    const { id } = req.params;
+    const { id } =
+      req.params;
 
     if (
-      !mongoose.isValidObjectId(id)
+      !mongoose
+        .isValidObjectId(id)
     ) {
-      return res.status(400).json({
-        success: false,
-        message:
-          "Invalid product ID.",
-      });
+      return res
+        .status(400)
+        .json({
+          success: false,
+          message:
+            "Invalid product ID.",
+        });
     }
 
     const product =
-      await Product.findById(id);
+      await Product.findById(
+        id
+      );
 
     if (!product) {
-      return res.status(404).json({
-        success: false,
-        message:
-          "Product not found.",
-      });
+      return res
+        .status(404)
+        .json({
+          success: false,
+          message:
+            "Product not found.",
+        });
     }
 
-    return res.status(200).json({
-      success: true,
-      product,
-    });
+    return res
+      .status(200)
+      .json({
+        success: true,
+        product,
+      });
   } catch (error) {
     console.error(
       "Get product error:",
       error.message
     );
 
-    return res.status(500).json({
-      success: false,
-      message:
-        "Unable to fetch product.",
-    });
+    return res
+      .status(500)
+      .json({
+        success: false,
+        message:
+          "Unable to fetch product.",
+      });
   }
 };
 
@@ -247,54 +393,63 @@ const getProductById = async (
 // GET PRODUCT BY SLUG
 // ========================================
 
-const getProductBySlug = async (
-  req,
-  res
-) => {
-  try {
-    const slug =
-      createSlug(
-        req.params.slug
+const getProductBySlug =
+  async (
+    req,
+    res
+  ) => {
+    try {
+      const slug =
+        createSlug(
+          req.params.slug
+        );
+
+      if (!slug) {
+        return res
+          .status(400)
+          .json({
+            success: false,
+            message:
+              "Invalid product slug.",
+          });
+      }
+
+      const product =
+        await Product.findOne({
+          slug,
+        });
+
+      if (!product) {
+        return res
+          .status(404)
+          .json({
+            success: false,
+            message:
+              "Product not found.",
+          });
+      }
+
+      return res
+        .status(200)
+        .json({
+          success: true,
+          product,
+        });
+    } catch (error) {
+      console.error(
+        "Get product by slug error:",
+        error.message
       );
 
-    if (!slug) {
-      return res.status(400).json({
-        success: false,
-        message:
-          "Invalid product slug.",
-      });
+      return res
+        .status(500)
+        .json({
+          success: false,
+          message:
+            "Unable to fetch product.",
+        });
     }
-
-    const product =
-      await Product.findOne({
-        slug,
-      });
-
-    if (!product) {
-      return res.status(404).json({
-        success: false,
-        message:
-          "Product not found.",
-      });
-    }
-
-    return res.status(200).json({
-      success: true,
-      product,
-    });
-  } catch (error) {
-    console.error(
-      "Get product by slug error:",
-      error.message
-    );
-
-    return res.status(500).json({
-      success: false,
-      message:
-        "Unable to fetch product.",
-    });
-  }
-};
+  };
 
 // ========================================
 // CREATE PRODUCT
@@ -313,49 +468,64 @@ const createProduct = async (
 
     // Required fields
     if (!data.name) {
-      return res.status(400).json({
-        success: false,
-        message:
-          "Product name is required.",
-      });
+      return res
+        .status(400)
+        .json({
+          success: false,
+          message:
+            "Product name is required.",
+        });
     }
 
     if (!data.category) {
-      return res.status(400).json({
-        success: false,
-        message:
-          "Product category is required.",
-      });
+      return res
+        .status(400)
+        .json({
+          success: false,
+          message:
+            "Product category is required.",
+        });
     }
 
     if (
-      data.price === undefined
+      data.price ===
+      undefined
     ) {
-      return res.status(400).json({
-        success: false,
-        message:
-          "Product price is required.",
-      });
+      return res
+        .status(400)
+        .json({
+          success: false,
+          message:
+            "Product price is required.",
+        });
     }
 
     const numberError =
-      validateNumbers(data);
+      validateNumbers(
+        data
+      );
 
     if (numberError) {
-      return res.status(400).json({
-        success: false,
-        message:
-          numberError,
-      });
+      return res
+        .status(400)
+        .json({
+          success: false,
+          message:
+            numberError,
+        });
     }
 
     // Price validation
-    if (data.price < 0) {
-      return res.status(400).json({
-        success: false,
-        message:
-          "Product price cannot be negative.",
-      });
+    if (
+      data.price < 0
+    ) {
+      return res
+        .status(400)
+        .json({
+          success: false,
+          message:
+            "Product price cannot be negative.",
+        });
     }
 
     if (
@@ -363,11 +533,13 @@ const createProduct = async (
         undefined &&
       data.oldPrice < 0
     ) {
-      return res.status(400).json({
-        success: false,
-        message:
-          "Old price cannot be negative.",
-      });
+      return res
+        .status(400)
+        .json({
+          success: false,
+          message:
+            "Old price cannot be negative.",
+        });
     }
 
     if (
@@ -375,24 +547,30 @@ const createProduct = async (
       data.oldPrice <
         data.price
     ) {
-      return res.status(400).json({
-        success: false,
-        message:
-          "Old price cannot be lower than the current price.",
-      });
+      return res
+        .status(400)
+        .json({
+          success: false,
+          message:
+            "Old price cannot be lower than the current price.",
+        });
     }
 
     if (
       data.rating !==
         undefined &&
-      (data.rating < 0 ||
-        data.rating > 5)
+      (
+        data.rating < 0 ||
+        data.rating > 5
+      )
     ) {
-      return res.status(400).json({
-        success: false,
-        message:
-          "Rating must be between 0 and 5.",
-      });
+      return res
+        .status(400)
+        .json({
+          success: false,
+          message:
+            "Rating must be between 0 and 5.",
+        });
     }
 
     if (
@@ -400,20 +578,27 @@ const createProduct = async (
         undefined &&
       data.reviews < 0
     ) {
-      return res.status(400).json({
-        success: false,
-        message:
-          "Review count cannot be negative.",
-      });
+      return res
+        .status(400)
+        .json({
+          success: false,
+          message:
+            "Review count cannot be negative.",
+        });
     }
 
-    // Slug should exist
+    // Generate slug
     if (!data.slug) {
       data.slug =
-        createSlug(data.name);
+        createSlug(
+          data.name
+        );
     }
 
-    if (!data.categorySlug) {
+    // Generate category slug
+    if (
+      !data.categorySlug
+    ) {
       data.categorySlug =
         createSlug(
           data.category
@@ -425,39 +610,50 @@ const createProduct = async (
         slug: data.slug,
       });
 
-    if (existingProduct) {
-      return res.status(409).json({
-        success: false,
-        message:
-          "A product with this slug already exists.",
-      });
+    if (
+      existingProduct
+    ) {
+      return res
+        .status(409)
+        .json({
+          success: false,
+          message:
+            "A product with this slug already exists.",
+        });
     }
 
     const product =
-      await Product.create(data);
+      await Product.create(
+        data
+      );
 
-    return res.status(201).json({
-      success: true,
-      message:
-        "Product created successfully.",
-      product,
-    });
+    return res
+      .status(201)
+      .json({
+        success: true,
+        message:
+          "Product created successfully.",
+        product,
+      });
   } catch (error) {
     console.error(
       "Create product error:",
       error.message
     );
 
-    // MongoDB duplicate key
-    if (error.code === 11000) {
-      return res.status(409).json({
-        success: false,
-        message:
-          "A product with this slug already exists.",
-      });
+    if (
+      error.code ===
+      11000
+    ) {
+      return res
+        .status(409)
+        .json({
+          success: false,
+          message:
+            "A product with this slug already exists.",
+        });
     }
 
-    // Mongoose validation
     if (
       error.name ===
       "ValidationError"
@@ -467,20 +663,25 @@ const createProduct = async (
           error.errors
         )[0];
 
-      return res.status(400).json({
-        success: false,
-        message:
-          firstError?.message ||
-          "Invalid product data.",
-      });
+      return res
+        .status(400)
+        .json({
+          success: false,
+          message:
+            firstError
+              ?.message ||
+            "Invalid product data.",
+        });
     }
 
-    return res.status(400).json({
-      success: false,
-      message:
-        error.message ||
-        "Unable to create product.",
-    });
+    return res
+      .status(400)
+      .json({
+        success: false,
+        message:
+          error.message ||
+          "Unable to create product.",
+      });
   }
 };
 
@@ -494,27 +695,37 @@ const updateProduct = async (
   res
 ) => {
   try {
-    const { id } = req.params;
+    const { id } =
+      req.params;
 
     if (
-      !mongoose.isValidObjectId(id)
+      !mongoose
+        .isValidObjectId(id)
     ) {
-      return res.status(400).json({
-        success: false,
-        message:
-          "Invalid product ID.",
-      });
+      return res
+        .status(400)
+        .json({
+          success: false,
+          message:
+            "Invalid product ID.",
+        });
     }
 
     const existingProduct =
-      await Product.findById(id);
+      await Product.findById(
+        id
+      );
 
-    if (!existingProduct) {
-      return res.status(404).json({
-        success: false,
-        message:
-          "Product not found.",
-      });
+    if (
+      !existingProduct
+    ) {
+      return res
+        .status(404)
+        .json({
+          success: false,
+          message:
+            "Product not found.",
+        });
     }
 
     const data =
@@ -524,26 +735,32 @@ const updateProduct = async (
       );
 
     const numberError =
-      validateNumbers(data);
+      validateNumbers(
+        data
+      );
 
     if (numberError) {
-      return res.status(400).json({
-        success: false,
-        message:
-          numberError,
-      });
+      return res
+        .status(400)
+        .json({
+          success: false,
+          message:
+            numberError,
+        });
     }
 
-    // Prevent empty important values
     if (
-      data.name !== undefined &&
+      data.name !==
+        undefined &&
       !data.name
     ) {
-      return res.status(400).json({
-        success: false,
-        message:
-          "Product name cannot be empty.",
-      });
+      return res
+        .status(400)
+        .json({
+          success: false,
+          message:
+            "Product name cannot be empty.",
+        });
     }
 
     if (
@@ -551,22 +768,27 @@ const updateProduct = async (
         undefined &&
       !data.category
     ) {
-      return res.status(400).json({
-        success: false,
-        message:
-          "Product category cannot be empty.",
-      });
+      return res
+        .status(400)
+        .json({
+          success: false,
+          message:
+            "Product category cannot be empty.",
+        });
     }
 
     if (
-      data.price !== undefined &&
+      data.price !==
+        undefined &&
       data.price < 0
     ) {
-      return res.status(400).json({
-        success: false,
-        message:
-          "Product price cannot be negative.",
-      });
+      return res
+        .status(400)
+        .json({
+          success: false,
+          message:
+            "Product price cannot be negative.",
+        });
     }
 
     if (
@@ -574,24 +796,30 @@ const updateProduct = async (
         undefined &&
       data.oldPrice < 0
     ) {
-      return res.status(400).json({
-        success: false,
-        message:
-          "Old price cannot be negative.",
-      });
+      return res
+        .status(400)
+        .json({
+          success: false,
+          message:
+            "Old price cannot be negative.",
+        });
     }
 
     if (
       data.rating !==
         undefined &&
-      (data.rating < 0 ||
-        data.rating > 5)
+      (
+        data.rating < 0 ||
+        data.rating > 5
+      )
     ) {
-      return res.status(400).json({
-        success: false,
-        message:
-          "Rating must be between 0 and 5.",
-      });
+      return res
+        .status(400)
+        .json({
+          success: false,
+          message:
+            "Rating must be between 0 and 5.",
+        });
     }
 
     if (
@@ -599,93 +827,117 @@ const updateProduct = async (
         undefined &&
       data.reviews < 0
     ) {
-      return res.status(400).json({
-        success: false,
-        message:
-          "Review count cannot be negative.",
-      });
+      return res
+        .status(400)
+        .json({
+          success: false,
+          message:
+            "Review count cannot be negative.",
+        });
     }
 
-    // Final price check using existing + incoming values
     const finalPrice =
-      data.price !== undefined
+      data.price !==
+      undefined
         ? data.price
-        : existingProduct.price;
+        : existingProduct
+            .price;
 
     const finalOldPrice =
-      data.oldPrice !== undefined
+      data.oldPrice !==
+      undefined
         ? data.oldPrice
-        : existingProduct.oldPrice;
+        : existingProduct
+            .oldPrice;
 
     if (
       finalOldPrice > 0 &&
       finalOldPrice <
         finalPrice
     ) {
-      return res.status(400).json({
-        success: false,
-        message:
-          "Old price cannot be lower than the current price.",
-      });
+      return res
+        .status(400)
+        .json({
+          success: false,
+          message:
+            "Old price cannot be lower than the current price.",
+        });
     }
 
     if (
-      data.slug !== undefined
+      data.slug !==
+      undefined
     ) {
       if (!data.slug) {
-        return res.status(400).json({
-          success: false,
-          message:
-            "Product slug cannot be empty.",
-        });
+        return res
+          .status(400)
+          .json({
+            success: false,
+            message:
+              "Product slug cannot be empty.",
+          });
       }
 
       const duplicate =
         await Product.findOne({
-          slug: data.slug,
+          slug:
+            data.slug,
 
           _id: {
             $ne: id,
           },
         });
 
-      if (duplicate) {
-        return res.status(409).json({
-          success: false,
-          message:
-            "A product with this slug already exists.",
-        });
+      if (
+        duplicate
+      ) {
+        return res
+          .status(409)
+          .json({
+            success: false,
+            message:
+              "A product with this slug already exists.",
+          });
       }
     }
 
     const product =
-      await Product.findByIdAndUpdate(
-        id,
-        data,
-        {
-          new: true,
-          runValidators: true,
-        }
-      );
+      await Product
+        .findByIdAndUpdate(
+          id,
+          data,
+          {
+            new: true,
+            runValidators:
+              true,
+          }
+        );
 
-    return res.status(200).json({
-      success: true,
-      message:
-        "Product updated successfully.",
-      product,
-    });
+    return res
+      .status(200)
+      .json({
+        success: true,
+        message:
+          "Product updated successfully.",
+        product,
+      });
   } catch (error) {
     console.error(
       "Update product error:",
       error.message
     );
 
-    if (error.code === 11000) {
-      return res.status(409).json({
-        success: false,
-        message:
-          "A product with this slug already exists.",
-      });
+    if (
+      error.code ===
+      11000
+    ) {
+      return res
+        .status(409)
+        .json({
+          success: false,
+          message:
+            "A product with this slug already exists.",
+        });
     }
 
     if (
@@ -697,20 +949,25 @@ const updateProduct = async (
           error.errors
         )[0];
 
-      return res.status(400).json({
-        success: false,
-        message:
-          firstError?.message ||
-          "Invalid product data.",
-      });
+      return res
+        .status(400)
+        .json({
+          success: false,
+          message:
+            firstError
+              ?.message ||
+            "Invalid product data.",
+        });
     }
 
-    return res.status(400).json({
-      success: false,
-      message:
-        error.message ||
-        "Unable to update product.",
-    });
+    return res
+      .status(400)
+      .json({
+        success: false,
+        message:
+          error.message ||
+          "Unable to update product.",
+      });
   }
 };
 
@@ -724,47 +981,58 @@ const deleteProduct = async (
   res
 ) => {
   try {
-    const { id } = req.params;
+    const { id } =
+      req.params;
 
     if (
-      !mongoose.isValidObjectId(id)
+      !mongoose
+        .isValidObjectId(id)
     ) {
-      return res.status(400).json({
-        success: false,
-        message:
-          "Invalid product ID.",
-      });
+      return res
+        .status(400)
+        .json({
+          success: false,
+          message:
+            "Invalid product ID.",
+        });
     }
 
     const product =
-      await Product.findByIdAndDelete(
-        id
-      );
+      await Product
+        .findByIdAndDelete(
+          id
+        );
 
     if (!product) {
-      return res.status(404).json({
-        success: false,
-        message:
-          "Product not found.",
-      });
+      return res
+        .status(404)
+        .json({
+          success: false,
+          message:
+            "Product not found.",
+        });
     }
 
-    return res.status(200).json({
-      success: true,
-      message:
-        "Product deleted successfully.",
-    });
+    return res
+      .status(200)
+      .json({
+        success: true,
+        message:
+          "Product deleted successfully.",
+      });
   } catch (error) {
     console.error(
       "Delete product error:",
       error.message
     );
 
-    return res.status(500).json({
-      success: false,
-      message:
-        "Unable to delete product.",
-    });
+    return res
+      .status(500)
+      .json({
+        success: false,
+        message:
+          "Unable to delete product.",
+      });
   }
 };
 
@@ -779,20 +1047,25 @@ const searchProducts = async (
   try {
     const query =
       String(
-        req.query.q || ""
+        req.query.q ||
+        ""
       )
         .trim()
-        .slice(0, 100);
+        .slice(
+          0,
+          100
+        );
 
     if (!query) {
-      return res.status(200).json({
-        success: true,
-        count: 0,
-        products: [],
-      });
+      return res
+        .status(200)
+        .json({
+          success: true,
+          count: 0,
+          products: [],
+        });
     }
 
-    // Escape regex characters from user input
     const escapedQuery =
       query.replace(
         /[.*+?^${}()|[\]\\]/g,
@@ -806,7 +1079,8 @@ const searchProducts = async (
             name: {
               $regex:
                 escapedQuery,
-              $options: "i",
+              $options:
+                "i",
             },
           },
 
@@ -814,7 +1088,8 @@ const searchProducts = async (
             category: {
               $regex:
                 escapedQuery,
-              $options: "i",
+              $options:
+                "i",
             },
           },
 
@@ -822,7 +1097,8 @@ const searchProducts = async (
             brand: {
               $regex:
                 escapedQuery,
-              $options: "i",
+              $options:
+                "i",
             },
           },
 
@@ -830,7 +1106,8 @@ const searchProducts = async (
             shortDescription: {
               $regex:
                 escapedQuery,
-              $options: "i",
+              $options:
+                "i",
             },
           },
 
@@ -838,7 +1115,8 @@ const searchProducts = async (
             description: {
               $regex:
                 escapedQuery,
-              $options: "i",
+              $options:
+                "i",
             },
           },
         ],
@@ -848,24 +1126,285 @@ const searchProducts = async (
         })
         .limit(50);
 
-    return res.status(200).json({
-      success: true,
-      count: products.length,
-      products,
-    });
+    return res
+      .status(200)
+      .json({
+        success: true,
+        count:
+          products.length,
+        products,
+      });
   } catch (error) {
     console.error(
       "Search products error:",
       error.message
     );
 
-    return res.status(500).json({
-      success: false,
-      message:
-        "Search failed.",
-    });
+    return res
+      .status(500)
+      .json({
+        success: false,
+        message:
+          "Search failed.",
+      });
   }
 };
+
+// ========================================
+// SMART IMPORT PRODUCT PREVIEW
+// ADMIN ONLY
+// ========================================
+
+const importProductPreview =
+  async (
+    req,
+    res
+  ) => {
+    try {
+      const productUrl =
+        String(
+          req.body?.url ||
+          ""
+        ).trim();
+
+      if (!productUrl) {
+        return res
+          .status(400)
+          .json({
+            success: false,
+            message:
+              "Product URL is required.",
+          });
+      }
+
+      // ========================================
+      // VALIDATE URL
+      // ========================================
+
+      let parsedUrl;
+
+      try {
+        parsedUrl =
+          new URL(
+            productUrl
+          );
+      } catch {
+        return res
+          .status(400)
+          .json({
+            success: false,
+            message:
+              "Please enter a valid product URL.",
+          });
+      }
+
+      if (
+        ![
+          "http:",
+          "https:",
+        ].includes(
+          parsedUrl.protocol
+        )
+      ) {
+        return res
+          .status(400)
+          .json({
+            success: false,
+            message:
+              "Only HTTP and HTTPS URLs are supported.",
+          });
+      }
+
+      // ========================================
+      // DETECT MARKETPLACE
+      // ========================================
+
+      const marketplace =
+        getMarketplaceFromUrl(
+          productUrl
+        );
+
+      if (
+        marketplace ===
+        "invalid"
+      ) {
+        return res
+          .status(400)
+          .json({
+            success: false,
+            message:
+              "Invalid product URL.",
+          });
+      }
+
+      // ========================================
+      // AMAZON SHORT URL
+      // ========================================
+
+      if (
+        marketplace ===
+        "amazon-short"
+      ) {
+        return res
+          .status(400)
+          .json({
+            success: false,
+
+            marketplace:
+              "Amazon",
+
+            message:
+              "Amazon short links cannot be imported yet. Open the actual product page and paste the full amazon.in URL.",
+          });
+      }
+
+      // ========================================
+      // MEESHO - FUTURE
+      // ========================================
+
+      if (
+        marketplace ===
+        "meesho"
+      ) {
+        return res
+          .status(400)
+          .json({
+            success: false,
+
+            marketplace:
+              "Meesho",
+
+            message:
+              "Meesho product import is not connected yet. Support can be added later.",
+          });
+      }
+
+      // ========================================
+      // FLIPKART - FUTURE
+      // ========================================
+
+      if (
+        marketplace ===
+        "flipkart"
+      ) {
+        return res
+          .status(400)
+          .json({
+            success: false,
+
+            marketplace:
+              "Flipkart",
+
+            message:
+              "Flipkart product import is not connected yet. Support can be added later.",
+          });
+      }
+
+      // ========================================
+      // UNSUPPORTED
+      // ========================================
+
+      if (
+        marketplace ===
+        "unsupported"
+      ) {
+        return res
+          .status(400)
+          .json({
+            success: false,
+
+            message:
+              "This marketplace is not supported yet.",
+          });
+      }
+
+      // ========================================
+      // AMAZON
+      // ========================================
+
+      if (
+        marketplace ===
+        "amazon"
+      ) {
+        const asin =
+          extractAmazonAsin(
+            productUrl
+          );
+
+        if (!asin) {
+          return res
+            .status(400)
+            .json({
+              success: false,
+
+              marketplace:
+                "Amazon",
+
+              message:
+                "Amazon was detected, but the product ASIN could not be found. Paste the full Amazon product URL containing /dp/ASIN.",
+            });
+        }
+
+        return res
+          .status(200)
+          .json({
+            success: true,
+
+            message:
+              "Amazon product detected successfully.",
+
+            import: {
+              marketplace:
+                "Amazon",
+
+              marketplaceKey:
+                "amazon",
+
+              productId:
+                asin,
+
+              asin,
+
+              sourceUrl:
+                productUrl,
+
+              dataProvider:
+                "not-connected",
+
+              canFetchProductData:
+                false,
+            },
+          });
+      }
+
+      return res
+        .status(400)
+        .json({
+          success: false,
+
+          message:
+            "Unable to identify the marketplace.",
+        });
+    } catch (error) {
+      console.error(
+        "Import product preview error:",
+        error.message
+      );
+
+      return res
+        .status(500)
+        .json({
+          success: false,
+
+          message:
+            "Unable to analyze the product URL.",
+        });
+    }
+  };
+
+// ========================================
+// EXPORTS
+// ========================================
 
 module.exports = {
   getProducts,
@@ -875,4 +1414,5 @@ module.exports = {
   createProduct,
   updateProduct,
   deleteProduct,
+  importProductPreview,
 };

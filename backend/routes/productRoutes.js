@@ -8,6 +8,7 @@ const {
   createProduct,
   updateProduct,
   deleteProduct,
+  importProductPreview,
 } = require("../controllers/productController");
 
 const {
@@ -27,11 +28,26 @@ router.get("/", getProducts);
 router.get("/search", searchProducts);
 
 // Get product using slug
-router.get("/slug/:slug", getProductBySlug);
+router.get(
+  "/slug/:slug",
+  getProductBySlug
+);
 
 // Get one product using MongoDB ID
-router.get("/:id", getProductById);
+router.get(
+  "/:id",
+  getProductById
+);
 
+// ========================================
+// ADMIN PRODUCT IMPORT
+// ========================================
+
+router.post(
+  "/import/preview",
+  protectAdmin,
+  importProductPreview
+);
 
 // ========================================
 // ADMIN PROTECTED ROUTES

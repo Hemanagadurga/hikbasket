@@ -204,3 +204,106 @@
     font-size: 30px;
   }
 }
+/* ========================================
+   INLINE BRAND / CATEGORY MANAGEMENT
+======================================== */
+
+.inline-field-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.inline-field-heading label {
+  margin: 0;
+}
+
+/* Manage Brands / Categories */
+
+.manage-field-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+
+  padding: 4px 8px;
+
+  border: none;
+  background: transparent;
+
+  color: #07883f;
+
+  font-size: 12px;
+  font-weight: 700;
+
+  cursor: pointer;
+}
+
+.manage-field-button:hover {
+  text-decoration: underline;
+}
+
+/* ========================================
+   ADD NEW BRAND / CATEGORY BOX
+======================================== */
+
+.inline-new-item-box {
+  margin-top: 12px;
+
+  padding: 15px;
+
+  border: 1px solid #d7e8df;
+  border-radius: 10px;
+
+  background: #f7fbf9;
+}
+
+.inline-new-item-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+
+  margin-bottom: 10px;
+
+  color: #0f5132;
+
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.inline-new-item-box input {
+  width: 100%;
+
+  box-sizing: border-box;
+
+  padding: 11px 13px;
+
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+
+  background: #ffffff;
+
+  font-size: 14px;
+
+  outline: none;
+}
+
+.inline-new-item-box input:focus {
+  border-color: #07883f;
+
+  box-shadow:
+    0 0 0 3px
+    rgba(7, 136, 63, 0.08);
+}
+
+.inline-new-item-box p {
+  margin:
+    8px 0 0;
+
+  color: #64748b;
+
+  font-size: 12px;
+  line-height: 1.5;
+}
