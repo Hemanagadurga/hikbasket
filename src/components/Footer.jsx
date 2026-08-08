@@ -3,30 +3,42 @@ import {
   ShoppingBag,
 } from "lucide-react";
 
-import { Link } from "react-router-dom";
+import {
+  Link,
+} from "react-router-dom";
 
 function Footer() {
   return (
     <footer className="footer">
+
       <div className="footer-container">
-        {/* BRAND */}
+
+        {/* =====================================
+            BRAND
+        ===================================== */}
 
         <div className="footer-brand">
+
           <Link
             to="/"
             className="footer-logo"
           >
-            <ShoppingBag size={24} />
-            <span>HikBasket</span>
+            <span className="footer-logo-icon">
+              <ShoppingBag size={21} />
+            </span>
+
+            <span>
+              HikBasket
+            </span>
           </Link>
 
           <p>
             Smart reviews. Real comparisons.
-            <br />
             Better choices for everyone.
           </p>
 
           <div className="footer-socials">
+
             <a
               href="#"
               aria-label="LinkedIn"
@@ -54,13 +66,20 @@ function Footer() {
             >
               YT
             </a>
+
           </div>
+
         </div>
 
-        {/* EXPLORE */}
+        {/* =====================================
+            EXPLORE
+        ===================================== */}
 
         <div className="footer-column">
-          <h3>Explore</h3>
+
+          <h3>
+            Explore
+          </h3>
 
           <Link to="/">
             Home
@@ -81,12 +100,18 @@ function Footer() {
           <Link to="/wishlist">
             Wishlist
           </Link>
+
         </div>
 
-        {/* COMPANY */}
+        {/* =====================================
+            COMPANY
+        ===================================== */}
 
         <div className="footer-column">
-          <h3>Company</h3>
+
+          <h3>
+            Company
+          </h3>
 
           <Link to="/about">
             About Us
@@ -95,12 +120,18 @@ function Footer() {
           <Link to="/contact">
             Contact
           </Link>
+
         </div>
 
-        {/* ACCOUNT */}
+        {/* =====================================
+            ACCOUNT
+        ===================================== */}
 
         <div className="footer-column">
-          <h3>Account</h3>
+
+          <h3>
+            Account
+          </h3>
 
           <Link to="/login">
             Login
@@ -113,19 +144,33 @@ function Footer() {
           <Link to="/account">
             My Account
           </Link>
+
         </div>
+
       </div>
 
+      {/* =====================================
+          BOTTOM
+      ===================================== */}
+
       <div className="footer-bottom">
+
         <span>
           © {new Date().getFullYear()} HikBasket.
           All rights reserved.
         </span>
 
         <span className="footer-made-with">
-          Built with <Heart size={14} /> for smarter choices
+          Built with
+          <Heart
+            size={14}
+            fill="currentColor"
+          />
+          for smarter choices
         </span>
+
       </div>
+
     </footer>
   );
 }

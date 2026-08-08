@@ -5,13 +5,25 @@ import {
 } from "react";
 
 import {
+  SlidersHorizontal,
+  X,
+} from "lucide-react";
+
+import {
   useParams,
 } from "react-router-dom";
 
 import FilterSidebar from "../components/FilterSidebar";
 import ProductCard from "../components/ProductCard";
 import SearchBar from "../components/SearchBar";
+
 import api from "../services/api";
+
+import "../styles/categories.css";
+
+// ======================================
+// PRICE OPTIONS
+// ======================================
 
 const priceOptions = [
   {
@@ -20,18 +32,21 @@ const priceOptions = [
     min: 0,
     max: 500,
   },
+
   {
     id: "500-1500",
     label: "₹500 – ₹1500",
     min: 500,
     max: 1500,
   },
+
   {
     id: "1500-3000",
     label: "₹1500 – ₹3000",
     min: 1500,
     max: 3000,
   },
+
   {
     id: "above-3000",
     label: "₹3000+",
@@ -40,20 +55,37 @@ const priceOptions = [
   },
 ];
 
+// ======================================
+// COMPONENT
+// ======================================
+
 function Categories() {
-  const { categorySlug } =
-    useParams();
+  const {
+    categorySlug,
+  } = useParams();
 
-  const [products, setProducts] =
-    useState([]);
+  // ======================================
+  // PRODUCT DATA
+  // ======================================
 
-  const [loading, setLoading] =
-    useState(true);
+  const [
+    products,
+    setProducts,
+  ] = useState([]);
+
+  const [
+    loading,
+    setLoading,
+  ] = useState(true);
 
   const [
     errorMessage,
     setErrorMessage,
   ] = useState("");
+
+  // ======================================
+  // FILTER STATES
+  // ======================================
 
   const [
     selectedCategory,
@@ -75,10 +107,16 @@ function Categories() {
     setMinimumRating,
   ] = useState(0);
 
+  // ======================================
+  // SORT / PAGINATION
+  // ======================================
+
   const [
     sortOption,
     setSortOption,
-  ] = useState("popularity");
+  ] = useState(
+    "popularity"
+  );
 
   const [
     currentPage,
@@ -88,42 +126,84 @@ function Categories() {
   const productsPerPage = 9;
 
   // ======================================
+  // MOBILE FILTER DRAWER
+  // ======================================
+
+  const [
+    mobileFiltersOpen,
+    setMobileFiltersOpen,
+  ] = useState(false);
+
+  // Prevent background scrolling
+  // while filter drawer is open.
+
+  useEffect(() => {
+    if (
+      mobileFiltersOpen
+    ) {
+      document.body.style.overflow =
+        "hidden";
+    } else {
+      document.body.style.overflow =
+        "";
+    }
+
+    return () => {
+      document.body.style.overflow =
+        "";
+    };
+  }, [
+    mobileFiltersOpen,
+  ]);
+
+  // ======================================
   // LOAD PRODUCTS
   // ======================================
 
   useEffect(() => {
-    const fetchProducts = async () => {
-      try {
-        setLoading(true);
-        setErrorMessage("");
+    const fetchProducts =
+      async () => {
+        try {
+          setLoading(true);
 
-        const response =
-          await api.get(
-            "/products"
+          setErrorMessage(
+            ""
           );
 
-        const productData =
-          Array.isArray(
-            response.data
-          )
-            ? response.data
-            : response.data.products || [];
+          const response =
+            await api.get(
+              "/products"
+            );
 
-        setProducts(productData);
-      } catch (error) {
-        console.error(
-          "Failed to fetch products:",
-          error
-        );
+          const productData =
+            Array.isArray(
+              response.data
+            )
+              ? response.data
+              : response.data
+                  .products ||
+                [];
 
-        setErrorMessage(
-          error.response?.data?.message ||
-            "Unable to load products. Make sure the backend server is running."
-        );
-      } finally {
-        setLoading(false);
-      }
-    };
+          setProducts(
+            productData
+          );
+        } catch (error) {
+          console.error(
+            "Failed to fetch products:",
+            error
+          );
+
+          setErrorMessage(
+            error.response?.data
+              ?.message ||
+              "Unable to load products."
+          );
+        } finally {
+          setLoading(
+            false
+          );
+        }
+      };
 
     fetchProducts();
   }, []);
@@ -132,18 +212,23 @@ function Categories() {
   // BRAND OPTIONS
   // ======================================
 
-  const brands = useMemo(() => {
-    return [
-      ...new Set(
-        products
-          .map(
-            (product) =>
-              product.brand
-          )
-          .filter(Boolean)
-      ),
-    ];
-  }, [products]);
+  const brands =
+    useMemo(() => {
+      return [
+        ...new Set(
+          products
+            .map(
+              (product) =>
+                product.brand
+            )
+            .filter(
+              Boolean
+            )
+        ),
+      ];
+    }, [
+      products,
+    ]);
 
   // ======================================
   // CATEGORY OPTIONS
@@ -151,29 +236,38 @@ function Categories() {
 
   const categoryOptions =
     useMemo(() => {
-      const uniqueCategories = [
-        ...new Set(
-          products
-            .map(
-              (product) =>
-                product.category
-            )
-            .filter(Boolean)
-        ),
-      ];
+      const uniqueCategories =
+        [
+          ...new Set(
+            products
+              .map(
+                (
+                  product
+                ) =>
+                  product.category
+              )
+              .filter(
+                Boolean
+              )
+          ),
+        ];
 
       return [
         "All",
         ...uniqueCategories,
       ];
-    }, [products]);
+    }, [
+      products,
+    ]);
 
   // ======================================
   // READ CATEGORY FROM URL
   // ======================================
 
   useEffect(() => {
-    if (!categorySlug) {
+    if (
+      !categorySlug
+    ) {
       setSelectedCategory(
         "All"
       );
@@ -187,7 +281,8 @@ function Categories() {
       categoryOptions.find(
         (category) => {
           if (
-            category === "All"
+            category ===
+            "All"
           ) {
             return false;
           }
@@ -250,11 +345,15 @@ function Categories() {
               productCategory ===
                 selectedCategoryValue;
 
+            // PRICE
+
             const matchesPrice =
               selectedPrices.length ===
                 0 ||
               selectedPrices.some(
-                (priceId) => {
+                (
+                  priceId
+                ) => {
                   const range =
                     priceOptions.find(
                       (
@@ -264,20 +363,28 @@ function Categories() {
                         priceId
                     );
 
-                  if (!range) {
+                  if (
+                    !range
+                  ) {
                     return false;
                   }
 
+                  const price =
+                    Number(
+                      product.price ||
+                        0
+                    );
+
                   return (
-                    Number(
-                      product.price
-                    ) >= range.min &&
-                    Number(
-                      product.price
-                    ) <= range.max
+                    price >=
+                      range.min &&
+                    price <=
+                      range.max
                   );
                 }
               );
+
+            // BRAND
 
             const matchesBrand =
               selectedBrands.length ===
@@ -285,6 +392,8 @@ function Categories() {
               selectedBrands.includes(
                 product.brand
               );
+
+            // RATING
 
             const matchesRating =
               Number(
@@ -302,7 +411,9 @@ function Categories() {
           }
         );
 
-      // PRICE LOW TO HIGH
+      // ======================================
+      // SORTING
+      // ======================================
 
       if (
         sortOption ===
@@ -321,8 +432,6 @@ function Categories() {
         );
       }
 
-      // PRICE HIGH TO LOW
-
       if (
         sortOption ===
         "price-high"
@@ -340,8 +449,6 @@ function Categories() {
         );
       }
 
-      // RATING
-
       if (
         sortOption ===
         "rating"
@@ -358,8 +465,6 @@ function Categories() {
             )
         );
       }
-
-      // POPULARITY
 
       if (
         sortOption ===
@@ -395,6 +500,7 @@ function Categories() {
   const totalPages =
     Math.max(
       1,
+
       Math.ceil(
         filteredProducts.length /
           productsPerPage
@@ -409,7 +515,8 @@ function Categories() {
 
   const paginatedProducts =
     filteredProducts.slice(
-      (safeCurrentPage - 1) *
+      (safeCurrentPage -
+        1) *
         productsPerPage,
 
       safeCurrentPage *
@@ -420,81 +527,88 @@ function Categories() {
   // CATEGORY CHANGE
   // ======================================
 
-  const handleCategoryChange = (
-    category
-  ) => {
-    setSelectedCategory(
-      category
-    );
+  const handleCategoryChange =
+    (category) => {
+      setSelectedCategory(
+        category
+      );
 
-    setCurrentPage(1);
-  };
+      setCurrentPage(1);
+    };
 
   // ======================================
   // PRICE CHANGE
   // ======================================
 
-  const handlePriceChange = (
-    priceId
-  ) => {
-    setSelectedPrices(
-      (current) =>
-        current.includes(
-          priceId
-        )
-          ? current.filter(
-              (id) =>
-                id !==
-                priceId
-            )
-          : [
-              ...current,
-              priceId,
-            ]
-    );
+  const handlePriceChange =
+    (priceId) => {
+      setSelectedPrices(
+        (current) =>
+          current.includes(
+            priceId
+          )
+            ? current.filter(
+                (id) =>
+                  id !==
+                  priceId
+              )
+            : [
+                ...current,
+                priceId,
+              ]
+      );
 
-    setCurrentPage(1);
-  };
+      setCurrentPage(1);
+    };
 
   // ======================================
   // BRAND CHANGE
   // ======================================
 
-  const handleBrandChange = (
-    brand
-  ) => {
-    setSelectedBrands(
-      (current) =>
-        current.includes(
-          brand
-        )
-          ? current.filter(
-              (item) =>
-                item !==
-                brand
-            )
-          : [
-              ...current,
-              brand,
-            ]
-    );
+  const handleBrandChange =
+    (brand) => {
+      setSelectedBrands(
+        (current) =>
+          current.includes(
+            brand
+          )
+            ? current.filter(
+                (item) =>
+                  item !==
+                  brand
+              )
+            : [
+                ...current,
+                brand,
+              ]
+      );
 
-    setCurrentPage(1);
-  };
+      setCurrentPage(1);
+    };
 
   // ======================================
   // RATING CHANGE
   // ======================================
 
-  const handleRatingChange = (
-    rating
-  ) => {
-    setMinimumRating(
-      rating
-    );
+  const handleRatingChange =
+    (rating) => {
+      setMinimumRating(
+        rating
+      );
 
-    setCurrentPage(1);
-  };
+      setCurrentPage(1);
+    };
+
+  // ======================================
+  // ACTIVE FILTER COUNT
+  // ======================================
+
+  const activeFilterCount =
+    selectedPrices.length +
+    selectedBrands.length +
+    (minimumRating > 0
+      ? 1
+      : 0);
 
   // ======================================
   // UI
@@ -502,12 +616,18 @@ function Categories() {
 
   return (
     <main className="categories-page">
-      {/* BANNER */}
+
+      {/* ======================================
+          HERO / BANNER
+      ====================================== */}
 
       <section className="categories-banner">
+
         <p className="categories-breadcrumb">
           Home{" "}
-          <span>›</span>{" "}
+          <span>
+            ›
+          </span>{" "}
           {selectedCategory ===
           "All"
             ? "All Products"
@@ -527,58 +647,83 @@ function Categories() {
           />
         </div>
 
-        <p>
+        <p className="categories-banner-description">
           {selectedCategory ===
           "All"
             ? "Find the best products for your needs"
             : `Explore the best ${selectedCategory} products`}
         </p>
+
       </section>
 
-      {/* MAIN LAYOUT */}
+      {/* ======================================
+          MAIN CONTENT
+      ====================================== */}
 
       <section className="categories-layout">
-        {/* FILTER SIDEBAR */}
 
-        <FilterSidebar
-          categories={
-            categoryOptions
-          }
-          selectedCategory={
-            selectedCategory
-          }
-          onCategoryChange={
-            handleCategoryChange
-          }
-          priceOptions={
-            priceOptions
-          }
-          selectedPrices={
-            selectedPrices
-          }
-          onPriceChange={
-            handlePriceChange
-          }
-          brands={
-            brands
-          }
-          selectedBrands={
-            selectedBrands
-          }
-          onBrandChange={
-            handleBrandChange
-          }
-          minimumRating={
-            minimumRating
-          }
-          onRatingChange={
-            handleRatingChange
-          }
-        />
+        {/* ======================================
+            DESKTOP FILTER SIDEBAR
+        ====================================== */}
 
-        {/* PRODUCTS */}
+        <aside className="categories-desktop-filters">
+
+          <FilterSidebar
+            categories={
+              categoryOptions
+            }
+
+            selectedCategory={
+              selectedCategory
+            }
+
+            onCategoryChange={
+              handleCategoryChange
+            }
+
+            priceOptions={
+              priceOptions
+            }
+
+            selectedPrices={
+              selectedPrices
+            }
+
+            onPriceChange={
+              handlePriceChange
+            }
+
+            brands={
+              brands
+            }
+
+            selectedBrands={
+              selectedBrands
+            }
+
+            onBrandChange={
+              handleBrandChange
+            }
+
+            minimumRating={
+              minimumRating
+            }
+
+            onRatingChange={
+              handleRatingChange
+            }
+          />
+
+        </aside>
+
+        {/* ======================================
+            PRODUCTS
+        ====================================== */}
 
         <div className="categories-products-area">
+
+          {/* LOADING */}
+
           {loading ? (
             <div className="categories-empty-state">
               <h2>
@@ -598,22 +743,60 @@ function Categories() {
             </div>
           ) : (
             <>
-              {/* TOOLBAR */}
+
+              {/* ======================================
+                  MOBILE / DESKTOP TOOLBAR
+              ====================================== */}
 
               <div className="categories-toolbar">
-                <p>
-                  Showing{" "}
-                  {
-                    paginatedProducts.length
-                  }{" "}
-                  of{" "}
-                  {
-                    filteredProducts.length
-                  }{" "}
-                  products
-                </p>
 
-                <label>
+                <div className="categories-toolbar-left">
+
+                  {/* MOBILE FILTER BUTTON */}
+
+                  <button
+                    type="button"
+                    className="mobile-filter-button"
+                    onClick={() =>
+                      setMobileFiltersOpen(
+                        true
+                      )
+                    }
+                  >
+                    <SlidersHorizontal
+                      size={18}
+                    />
+
+                    Filters
+
+                    {activeFilterCount >
+                      0 && (
+                      <span className="mobile-filter-count">
+                        {
+                          activeFilterCount
+                        }
+                      </span>
+                    )}
+                  </button>
+
+                  <p className="categories-result-count">
+                    Showing{" "}
+                    {
+                      paginatedProducts.length
+                    }{" "}
+                    of{" "}
+                    {
+                      filteredProducts.length
+                    }{" "}
+                    products
+                  </p>
+
+                </div>
+
+                {/* SORT */}
+
+                <label className="categories-sort-control">
+
                   <span>
                     Sort by:
                   </span>
@@ -622,6 +805,7 @@ function Categories() {
                     value={
                       sortOption
                     }
+
                     onChange={(
                       event
                     ) => {
@@ -644,23 +828,26 @@ function Categories() {
                     </option>
 
                     <option value="price-low">
-                      Price: Low to
-                      High
+                      Price: Low to High
                     </option>
 
                     <option value="price-high">
-                      Price: High to
-                      Low
+                      Price: High to Low
                     </option>
                   </select>
+
                 </label>
+
               </div>
 
-              {/* PRODUCT GRID */}
+              {/* ======================================
+                  PRODUCT GRID
+              ====================================== */}
 
               {paginatedProducts.length >
               0 ? (
                 <div className="categories-product-grid">
+
                   {paginatedProducts.map(
                     (
                       product
@@ -669,38 +856,47 @@ function Categories() {
                         key={
                           product._id
                         }
+
                         product={
                           product
                         }
                       />
                     )
                   )}
+
                 </div>
               ) : (
                 <div className="categories-empty-state">
+
                   <h2>
-                    No products
-                    found
+                    No products found
                   </h2>
 
                   <p>
-                    Try changing
-                    the selected
-                    filters.
+                    Try changing the
+                    selected filters.
                   </p>
+
                 </div>
               )}
 
-              {/* PAGINATION */}
+              {/* ======================================
+                  PAGINATION
+              ====================================== */}
 
               {totalPages > 1 && (
                 <div className="categories-pagination">
+
+                  {/* PREVIOUS */}
+
                   <button
                     type="button"
+
                     disabled={
                       safeCurrentPage ===
                       1
                     }
+
                     onClick={() =>
                       setCurrentPage(
                         (
@@ -717,11 +913,14 @@ function Categories() {
                     ‹
                   </button>
 
+                  {/* PAGE NUMBERS */}
+
                   {Array.from(
                     {
                       length:
                         totalPages,
                     },
+
                     (
                       _,
                       index
@@ -733,15 +932,18 @@ function Categories() {
                       return (
                         <button
                           type="button"
+
                           key={
                             page
                           }
+
                           className={
                             safeCurrentPage ===
                             page
                               ? "active"
                               : ""
                           }
+
                           onClick={() =>
                             setCurrentPage(
                               page
@@ -756,12 +958,16 @@ function Categories() {
                     }
                   )}
 
+                  {/* NEXT */}
+
                   <button
                     type="button"
+
                     disabled={
                       safeCurrentPage ===
                       totalPages
                     }
+
                     onClick={() =>
                       setCurrentPage(
                         (
@@ -777,12 +983,157 @@ function Categories() {
                   >
                     ›
                   </button>
+
                 </div>
               )}
+
             </>
           )}
+
         </div>
+
       </section>
+
+      {/* ======================================
+          MOBILE FILTER OVERLAY
+      ====================================== */}
+
+      {mobileFiltersOpen && (
+        <div
+          className="mobile-filter-overlay"
+
+          onClick={() =>
+            setMobileFiltersOpen(
+              false
+            )
+          }
+        >
+
+          <div
+            className="mobile-filter-drawer"
+
+            onClick={(
+              event
+            ) =>
+              event.stopPropagation()
+            }
+          >
+
+            {/* HEADER */}
+
+            <div className="mobile-filter-header">
+
+              <div>
+                <h2>
+                  Filters
+                </h2>
+
+                <p>
+                  Refine your products
+                </p>
+              </div>
+
+              <button
+                type="button"
+
+                className="mobile-filter-close"
+
+                aria-label="Close filters"
+
+                onClick={() =>
+                  setMobileFiltersOpen(
+                    false
+                  )
+                }
+              >
+                <X
+                  size={22}
+                />
+              </button>
+
+            </div>
+
+            {/* FILTER CONTENT */}
+
+            <div className="mobile-filter-content">
+
+              <FilterSidebar
+                categories={
+                  categoryOptions
+                }
+
+                selectedCategory={
+                  selectedCategory
+                }
+
+                onCategoryChange={
+                  handleCategoryChange
+                }
+
+                priceOptions={
+                  priceOptions
+                }
+
+                selectedPrices={
+                  selectedPrices
+                }
+
+                onPriceChange={
+                  handlePriceChange
+                }
+
+                brands={
+                  brands
+                }
+
+                selectedBrands={
+                  selectedBrands
+                }
+
+                onBrandChange={
+                  handleBrandChange
+                }
+
+                minimumRating={
+                  minimumRating
+                }
+
+                onRatingChange={
+                  handleRatingChange
+                }
+              />
+
+            </div>
+
+            {/* SHOW PRODUCTS BUTTON */}
+
+            <div className="mobile-filter-footer">
+
+              <button
+                type="button"
+
+                className="mobile-show-products-button"
+
+                onClick={() =>
+                  setMobileFiltersOpen(
+                    false
+                  )
+                }
+              >
+                Show{" "}
+                {
+                  filteredProducts.length
+                }{" "}
+                Products
+              </button>
+
+            </div>
+
+          </div>
+
+        </div>
+      )}
+
     </main>
   );
 }
